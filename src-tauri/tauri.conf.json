@@ -1,0 +1,159 @@
+{
+	"$schema": "https://schema.tauri.app/config/2",
+	"productName": "Yuki",
+	"version": "7.1.0",
+	"identifier": "com.agiksopan.yuki",
+	"build": {
+		"beforeDevCommand": "bun run dev",
+		"devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "bun run build",
+		"frontendDist": "../dist"
+	},
+	"app": {
+		"windows": [
+			{
+				"label": "main",
+				"title": "Yuki",
+				"width": 1920,
+				"height": 220,
+				"x": 0,
+				"y": 0,
+				"decorations": false,
+				"transparent": true,
+				"resizable": false,
+				"maximizable": false,
+				"minimizable": false,
+				"closable": false,
+				"alwaysOnTop": true,
+				"visibleOnAllWorkspaces": true,
+				"focus": false,
+				"skipTaskbar": true,
+				"shadow": false,
+				"visible": true,
+				"dragDropEnabled": true
+			},
+			{
+				"label": "settings",
+				"title": "Yuki Settings",
+				"url": "settings.html",
+				"width": 620,
+				"height": 480,
+				"decorations": false,
+				"transparent": true,
+				"resizable": true,
+				"maximizable": false,
+				"minimizable": false,
+				"closable": false,
+				"alwaysOnTop": false,
+				"visibleOnAllWorkspaces": false,
+				"focus": true,
+				"skipTaskbar": false,
+				"shadow": true,
+				"visible": false,
+				"center": true
+			},
+			{
+				"label": "overlay",
+				"title": "Overlay",
+				"url": "overlay.html",
+				"width": 1920,
+				"height": 1080,
+				"x": 0,
+				"y": 0,
+				"decorations": false,
+				"transparent": true,
+				"resizable": false,
+				"maximizable": false,
+				"minimizable": false,
+				"closable": false,
+				"alwaysOnTop": true,
+				"visibleOnAllWorkspaces": true,
+				"focus": false,
+				"skipTaskbar": true,
+				"shadow": false,
+				"visible": false
+			},
+			{
+				"label": "dock",
+				"title": "Yuki Dock",
+				"url": "dock.html",
+				"width": 1920,
+				"height": 600,
+				"x": 0,
+				"y": 480,
+				"decorations": false,
+				"transparent": true,
+				"resizable": false,
+				"maximizable": false,
+				"minimizable": false,
+				"closable": false,
+				"alwaysOnTop": true,
+				"visibleOnAllWorkspaces": true,
+				"focus": false,
+				"skipTaskbar": true,
+				"shadow": false,
+				"visible": true
+			},
+			{
+				"label": "startmenu",
+				"title": "Yuki Start Menu",
+				"url": "startmenu.html",
+				"width": 1060,
+				"height": 824,
+				"decorations": false,
+				"transparent": true,
+				"resizable": false,
+				"maximizable": false,
+				"minimizable": false,
+				"closable": false,
+				"alwaysOnTop": true,
+				"visibleOnAllWorkspaces": true,
+				"focus": true,
+				"skipTaskbar": true,
+				"shadow": false,
+				"visible": false
+			}
+		],
+		"security": {
+			"csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: *; font-src 'self' data: https://fonts.gstatic.com; connect-src https://api.crossref.org https://*.crossref.org https://api.megalobiz.com https://*.megalobiz.com 'self' ipc: http://ipc.localhost https://api.open-meteo.com https://geocoding-api.open-meteo.com https://ipapi.co http://ip-api.com https://lrclib.net https://*.lrclib.net https://api.lyrics.ovh https://spotify-lyrics-api.vercel.app"
+		}
+	},
+	"bundle": {
+		"active": true,
+		"createUpdaterArtifacts": false,
+		"targets": ["nsis"],
+		"publisher": "Agiksopan",
+		"copyright": "Copyright (c) 2026 Yuki",
+		"category": "Utility",
+		"shortDescription": "A living notch and dock for Windows",
+		"longDescription": "Yuki replaces the Windows taskbar with a dock and adds an incremental living notch for workflow and status.",
+		"resources": {
+			"binaries/pdf2docx-cli.exe": "binaries/pdf2docx-cli.exe",
+			"resources/adhan.mp3": "resources/adhan.mp3",
+			"resources/adzan.mp3": "resources/adzan.mp3",
+			"resources/WebView2Loader.dll": "WebView2Loader.dll"
+		},
+		"windows": {
+			"webviewInstallMode": {
+				"type": "embedBootstrapper"
+			},
+			"nsis": {
+				"installerHooks": "hooks.nsh"
+			}
+		},
+		"icon": [
+			"icons/32x32.png",
+			"icons/128x128.png",
+			"icons/128x128@2x.png",
+			"icons/icon.icns",
+			"icons/icon.ico"
+		]
+	},
+	"plugins": {
+		"updater": {
+			"active": false,
+			"endpoints": [],
+			"pubkey": ""
+		}
+	}
+}

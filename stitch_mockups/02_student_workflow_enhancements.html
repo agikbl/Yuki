@@ -1,0 +1,1405 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>YUKI — College Student Workflow Enhancements (Stitch Backup)</title>
+		<style>
+			/* ==========================================================================
+       YUKI STUDENT WORKFLOW DESIGN TOKENS
+       ========================================================================== */
+			:root {
+				--bloom-bg: rgba(6, 9, 15, 0.86);
+				--bloom-bg-expanded: rgba(10, 15, 24, 0.95);
+				--bloom-text: #f8fafc;
+				--bloom-text-muted: rgba(226, 232, 240, 0.68);
+				--bloom-border: rgba(255, 255, 255, 0.14);
+				--bloom-group-bg: rgba(255, 255, 255, 0.05);
+				--bloom-accent: #00e5ff;
+				--bloom-accent-soft: rgba(0, 229, 255, 0.18);
+				--bloom-urgent: #ef4444;
+				--bloom-warning: #f59e0b;
+				--bloom-success: #10b981;
+				--surface-glass: blur(28px) saturate(190%);
+				--font-stack:
+					-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial,
+					sans-serif;
+				--font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+			}
+
+			* {
+				box-sizing: border-box;
+				margin: 0;
+				padding: 0;
+			}
+
+			body {
+				font-family: var(--font-stack);
+				color: var(--bloom-text);
+				background: #06090e radial-gradient(circle at 50% 0%, #0f172a 0%, #06090e 70%);
+				height: 100vh;
+				width: 100vw;
+				overflow: hidden;
+				position: relative;
+				user-select: none;
+				-webkit-font-smoothing: antialiased;
+			}
+
+			/* Background Aesthetic Simulation */
+			.desktop-backdrop {
+				position: absolute;
+				inset: 0;
+				background-image:
+					radial-gradient(circle at 15% 25%, rgba(0, 229, 255, 0.08) 0%, transparent 45%),
+					radial-gradient(circle at 85% 75%, rgba(139, 92, 246, 0.08) 0%, transparent 45%);
+				pointer-events: none;
+			}
+
+			/* Grid Overlay */
+			.desktop-grid {
+				position: absolute;
+				inset: 0;
+				background-size: 40px 40px;
+				background-image:
+					linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+					linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+				pointer-events: none;
+			}
+
+			/* Top Master Control Toolbar */
+			.master-toolbar {
+				position: absolute;
+				top: 14px;
+				left: 18px;
+				z-index: 1000;
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				background: rgba(15, 20, 30, 0.85);
+				backdrop-filter: blur(18px);
+				border: 1px solid rgba(255, 255, 255, 0.14);
+				border-radius: 30px;
+				padding: 6px 14px;
+				box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+			}
+
+			.brand-badge {
+				display: flex;
+				align-items: center;
+				gap: 6px;
+				font-weight: 700;
+				font-size: 13px;
+				letter-spacing: 0.8px;
+				color: var(--bloom-accent);
+				border-right: 1px solid rgba(255, 255, 255, 0.15);
+				padding-right: 10px;
+			}
+
+			.toolbar-label {
+				font-size: 11px;
+				text-transform: uppercase;
+				letter-spacing: 0.5px;
+				color: rgba(255, 255, 255, 0.5);
+			}
+
+			.pill-btn {
+				background: rgba(255, 255, 255, 0.08);
+				border: 1px solid rgba(255, 255, 255, 0.12);
+				color: #ffffff;
+				padding: 4px 10px;
+				border-radius: 14px;
+				font-size: 11px;
+				font-weight: 500;
+				cursor: pointer;
+				transition: all 0.18s ease;
+			}
+
+			.pill-btn:hover {
+				background: rgba(255, 255, 255, 0.18);
+				border-color: rgba(255, 255, 255, 0.25);
+			}
+
+			.pill-btn.active {
+				background: var(--bloom-accent);
+				color: #06090e;
+				font-weight: 700;
+				border-color: var(--bloom-accent);
+				box-shadow: 0 0 12px var(--bloom-accent-soft);
+			}
+
+			/* Concave Flares */
+			.flare-top-left,
+			.flare-top-right {
+				position: absolute;
+				top: 0;
+				width: 14px;
+				height: 13px;
+				background: var(--bloom-bg-expanded);
+				pointer-events: none;
+			}
+			.flare-top-left {
+				right: 100%;
+				clip-path: path("M 14 0 C 14 0, 14 3, 11 8 C 8 13, 0 13, 0 13 L 14 13 Z");
+			}
+			.flare-top-right {
+				left: 100%;
+				clip-path: path("M 0 0 C 0 0, 0 3, 3 8 C 6 13, 14 13, 14 13 L 0 13 Z");
+			}
+
+			/* ==========================================================================
+       PROGRESSIVE DISCLOSURE TIER CONTAINER
+       ========================================================================== */
+			.notch-anchor {
+				position: absolute;
+				top: 0;
+				left: 50%;
+				transform: translateX(-50%);
+				z-index: 500;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+			}
+
+			.notch-pill {
+				position: relative;
+				background: var(--bloom-bg-expanded);
+				backdrop-filter: var(--surface-glass);
+				-webkit-backdrop-filter: var(--surface-glass);
+				border-bottom: 1px solid var(--bloom-border);
+				border-left: 1px solid var(--bloom-border);
+				border-right: 1px solid var(--bloom-border);
+				box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+				transition:
+					width 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+					height 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+					border-radius 0.28s ease;
+				overflow: hidden;
+				display: flex;
+				flex-direction: column;
+			}
+
+			/* Tier Dimensions */
+			.notch-pill[data-tier="1"] {
+				width: 220px;
+				height: 36px;
+				border-radius: 0 0 18px 18px;
+			}
+
+			.notch-pill[data-tier="2"] {
+				width: 440px;
+				height: 235px;
+				border-radius: 0 0 26px 26px;
+			}
+
+			/* TIER 1: Compact Pill Content */
+			.tier1-view {
+				display: none;
+				width: 100%;
+				height: 100%;
+				align-items: center;
+				justify-content: space-between;
+				padding: 0 12px;
+				cursor: pointer;
+			}
+
+			.tier1-view.active-tier {
+				display: flex;
+			}
+
+			.mini-mascot-peek {
+				display: flex;
+				align-items: center;
+				gap: 5px;
+			}
+
+			.mini-eye-dot {
+				width: 7px;
+				height: 10px;
+				border-radius: 50%;
+				background: #ffffff;
+				box-shadow: 0 0 6px var(--bloom-accent);
+				animation: miniBlink 4s infinite ease-in-out;
+			}
+
+			@keyframes miniBlink {
+				0%,
+				92%,
+				100% {
+					transform: scaleY(1);
+				}
+				96% {
+					transform: scaleY(0.15);
+				}
+			}
+
+			.urgency-badge {
+				display: flex;
+				align-items: center;
+				gap: 5px;
+				font-size: 11px;
+				font-weight: 700;
+				padding: 2px 8px;
+				border-radius: 10px;
+				background: rgba(239, 68, 68, 0.2);
+				color: #ef4444;
+				border: 1px solid rgba(239, 68, 68, 0.35);
+				letter-spacing: 0.3px;
+			}
+
+			.urgency-badge.warning {
+				background: rgba(245, 158, 11, 0.2);
+				color: #f59e0b;
+				border-color: rgba(245, 158, 11, 0.35);
+			}
+
+			/* TIER 2: Dynamic Island Drawer Content */
+			.tier2-view {
+				display: none;
+				flex-direction: column;
+				width: 100%;
+				height: 100%;
+				padding: 10px 14px;
+			}
+
+			.tier2-view.active-tier {
+				display: flex;
+			}
+
+			/* Segmented Student Hub Bar */
+			.student-hub-bar {
+				display: flex;
+				gap: 4px;
+				background: rgba(255, 255, 255, 0.06);
+				padding: 3px;
+				border-radius: 12px;
+				margin-bottom: 10px;
+				border: 1px solid var(--bloom-border);
+			}
+
+			.hub-tab-btn {
+				flex: 1;
+				background: transparent;
+				border: none;
+				color: var(--bloom-text-muted);
+				font-size: 10.5px;
+				font-weight: 600;
+				padding: 5px 4px;
+				border-radius: 8px;
+				cursor: pointer;
+				transition: all 0.15s ease;
+				white-space: nowrap;
+				text-align: center;
+			}
+
+			.hub-tab-btn:hover {
+				color: #ffffff;
+				background: rgba(255, 255, 255, 0.08);
+			}
+
+			.hub-tab-btn.active {
+				background: var(--bloom-accent);
+				color: #06090e;
+				font-weight: 700;
+				box-shadow: 0 0 10px var(--bloom-accent-soft);
+			}
+
+			.student-panel {
+				display: none;
+				flex: 1;
+				flex-direction: column;
+				gap: 10px;
+				animation: panelFade 0.2s ease forwards;
+			}
+
+			.student-panel.active-panel {
+				display: flex;
+			}
+
+			@keyframes panelFade {
+				from {
+					opacity: 0;
+					transform: translateY(-4px);
+				}
+				to {
+					opacity: 1;
+					transform: translateY(0);
+				}
+			}
+
+			/* 1. Quick Converter Panel */
+			.converter-row {
+				display: flex;
+				gap: 12px;
+				align-items: center;
+				height: 100%;
+			}
+
+			.drop-box-advanced {
+				flex: 1;
+				border: 1.5px dashed var(--bloom-border);
+				border-radius: 14px;
+				padding: 12px;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				text-align: center;
+				background: var(--bloom-group-bg);
+				cursor: pointer;
+				transition: all 0.2s;
+				height: 100%;
+			}
+
+			.drop-box-advanced:hover {
+				border-color: var(--bloom-accent);
+				background: var(--bloom-accent-soft);
+			}
+
+			.conv-targets-col {
+				width: 175px;
+				display: flex;
+				flex-direction: column;
+				gap: 8px;
+			}
+
+			.target-action-card {
+				background: var(--bloom-group-bg);
+				border: 1px solid var(--bloom-border);
+				border-radius: 10px;
+				padding: 8px 10px;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				font-size: 11px;
+				font-weight: 600;
+				cursor: pointer;
+				transition: all 0.15s;
+			}
+
+			.target-action-card:hover {
+				border-color: var(--bloom-accent);
+				color: var(--bloom-accent);
+				transform: translateX(2px);
+			}
+
+			/* 2. LMS Document Compressor */
+			.compressor-grid {
+				display: flex;
+				flex-direction: column;
+				gap: 10px;
+			}
+
+			.preset-caps-row {
+				display: flex;
+				gap: 8px;
+			}
+
+			.cap-card {
+				flex: 1;
+				background: var(--bloom-group-bg);
+				border: 1px solid var(--bloom-border);
+				border-radius: 10px;
+				padding: 8px 10px;
+				text-align: center;
+				cursor: pointer;
+				transition: 0.15s;
+			}
+
+			.cap-card.active {
+				border-color: var(--bloom-accent);
+				background: var(--bloom-accent-soft);
+				color: var(--bloom-accent);
+				font-weight: 700;
+			}
+
+			.cap-title {
+				font-size: 12px;
+				font-weight: 700;
+			}
+
+			.cap-sub {
+				font-size: 9.5px;
+				color: var(--bloom-text-muted);
+			}
+
+			.split-pages-input-row {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				background: var(--bloom-group-bg);
+				border: 1px solid var(--bloom-border);
+				border-radius: 10px;
+				padding: 6px 10px;
+			}
+
+			.split-input {
+				flex: 1;
+				background: transparent;
+				border: none;
+				color: #fff;
+				font-size: 11px;
+				font-family: var(--font-mono);
+				outline: none;
+			}
+
+			/* 3. Focus Pomodoro + Lo-Fi Audio */
+			.focus-hud-row {
+				display: flex;
+				align-items: center;
+				gap: 16px;
+				height: 100%;
+			}
+
+			.focus-timer-box {
+				flex: 1;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				border-right: 1px solid var(--bloom-border);
+				padding-right: 12px;
+			}
+
+			.focus-digits {
+				font-size: 34px;
+				font-weight: 800;
+				font-family: var(--font-mono);
+				color: var(--bloom-accent);
+				letter-spacing: -1px;
+				text-shadow: 0 0 16px var(--bloom-accent-soft);
+			}
+
+			.focus-audio-controls {
+				flex: 1.1;
+				display: flex;
+				flex-direction: column;
+				gap: 8px;
+			}
+
+			.lofi-toggle-card {
+				background: var(--bloom-group-bg);
+				border: 1px solid var(--bloom-border);
+				border-radius: 10px;
+				padding: 8px 10px;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				cursor: pointer;
+			}
+
+			.lofi-toggle-card.playing {
+				border-color: #10b981;
+				background: rgba(16, 185, 129, 0.15);
+			}
+
+			/* 4. Monospace Scratchpad */
+			.scratchpad-container {
+				display: flex;
+				flex-direction: column;
+				gap: 6px;
+				height: 100%;
+			}
+
+			.scratchpad-textarea {
+				flex: 1;
+				background: rgba(0, 0, 0, 0.4);
+				border: 1px solid var(--bloom-border);
+				border-radius: 10px;
+				color: #38bdf8;
+				font-family: var(--font-mono);
+				font-size: 11px;
+				padding: 8px 10px;
+				resize: none;
+				outline: none;
+				line-height: 1.4;
+			}
+
+			.scratchpad-footer {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				font-size: 10px;
+				color: var(--bloom-text-muted);
+			}
+
+			/* 5. Citation Formatter */
+			.citation-container {
+				display: flex;
+				flex-direction: column;
+				gap: 8px;
+			}
+
+			.citation-input-bar {
+				display: flex;
+				gap: 6px;
+			}
+
+			.citation-input {
+				flex: 1;
+				background: var(--bloom-group-bg);
+				border: 1px solid var(--bloom-border);
+				border-radius: 8px;
+				color: #fff;
+				font-size: 11px;
+				padding: 6px 8px;
+				outline: none;
+			}
+
+			.citation-result-box {
+				background: rgba(0, 0, 0, 0.35);
+				border: 1px solid var(--bloom-border);
+				border-radius: 8px;
+				padding: 8px 10px;
+				font-size: 10.5px;
+				font-family: var(--font-mono);
+				color: #e2e8f0;
+				line-height: 1.4;
+				user-select: text;
+			}
+
+			/* ==========================================================================
+       TIER 3: INTERACTIVE SIDE-SHEET MODAL (480px)
+       ========================================================================== */
+			.tier3-side-sheet {
+				position: fixed;
+				top: 0;
+				right: 0;
+				width: 480px;
+				height: 100vh;
+				background: rgba(12, 17, 28, 0.94);
+				backdrop-filter: blur(35px) saturate(200%);
+				-webkit-backdrop-filter: blur(35px) saturate(200%);
+				border-left: 1px solid var(--bloom-border);
+				box-shadow: -12px 0 40px rgba(0, 0, 0, 0.6);
+				z-index: 900;
+				display: flex;
+				flex-direction: column;
+				transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+				transform: translateX(100%);
+			}
+
+			.tier3-side-sheet.open {
+				transform: translateX(0);
+			}
+
+			.side-sheet-header {
+				padding: 16px 20px;
+				border-bottom: 1px solid var(--bloom-border);
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+			}
+
+			.side-sheet-title {
+				font-size: 14px;
+				font-weight: 700;
+				letter-spacing: 0.5px;
+				color: var(--bloom-accent);
+				display: flex;
+				align-items: center;
+				gap: 8px;
+			}
+
+			.side-sheet-body {
+				flex: 1;
+				padding: 18px 20px;
+				overflow-y: auto;
+				display: flex;
+				flex-direction: column;
+				gap: 16px;
+			}
+
+			.pdf-pages-grid {
+				display: grid;
+				grid-template-columns: repeat(3, 1fr);
+				gap: 12px;
+				margin-top: 8px;
+			}
+
+			.page-thumb-card {
+				border: 1px solid var(--bloom-border);
+				border-radius: 8px;
+				background: rgba(255, 255, 255, 0.04);
+				height: 120px;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				cursor: grab;
+				position: relative;
+				transition:
+					transform 0.15s,
+					border-color 0.15s;
+			}
+
+			.page-thumb-card:hover {
+				border-color: var(--bloom-accent);
+				transform: translateY(-2px);
+			}
+
+			.page-num-badge {
+				position: absolute;
+				top: 6px;
+				left: 6px;
+				background: rgba(0, 0, 0, 0.6);
+				font-size: 10px;
+				font-weight: 700;
+				padding: 2px 6px;
+				border-radius: 4px;
+			}
+
+			/* ==========================================================================
+       BOTTOM DOCK WITH STUDENT STUDY GLOW BAR
+       ========================================================================== */
+			.dock-container {
+				position: fixed;
+				bottom: 0;
+				left: 50%;
+				transform: translateX(-50%);
+				z-index: 500;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+			}
+
+			.dock-pill {
+				position: relative;
+				background: var(--bloom-bg-expanded);
+				backdrop-filter: var(--surface-glass);
+				-webkit-backdrop-filter: var(--surface-glass);
+				border-top: 1px solid var(--bloom-border);
+				border-left: 1px solid var(--bloom-border);
+				border-right: 1px solid var(--bloom-border);
+				border-radius: 18px 18px 0 0;
+				box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.45);
+				display: flex;
+				align-items: center;
+				gap: 14px;
+				padding: 8px 16px 6px;
+			}
+
+			/* Dock concave flares */
+			.dock-flare-left,
+			.dock-flare-right {
+				position: absolute;
+				bottom: 0;
+				width: 14px;
+				height: 13px;
+				background: var(--bloom-bg-expanded);
+				pointer-events: none;
+			}
+			.dock-flare-left {
+				right: 100%;
+				clip-path: path("M 14 13 C 14 13, 14 10, 11 5 C 8 0, 0 0, 0 0 L 14 0 Z");
+			}
+			.dock-flare-right {
+				left: 100%;
+				clip-path: path("M 0 13 C 0 13, 0 10, 3 5 C 6 0, 14 0, 14 0 L 0 14 Z");
+			}
+
+			.dock-item {
+				position: relative;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				cursor: pointer;
+				transition: transform 0.18s;
+			}
+
+			.dock-item:hover {
+				transform: translateY(-4px);
+			}
+
+			.dock-icon-box {
+				width: 36px;
+				height: 36px;
+				border-radius: 10px;
+				background: rgba(255, 255, 255, 0.08);
+				border: 1px solid var(--bloom-border);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-size: 18px;
+			}
+
+			/* Shelf Stash Badge on Dock */
+			.dock-counter-badge {
+				position: absolute;
+				top: -4px;
+				right: -4px;
+				background: var(--bloom-accent);
+				color: #06090e;
+				font-size: 9px;
+				font-weight: 800;
+				width: 15px;
+				height: 15px;
+				border-radius: 50%;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+
+			/* Active Study Glow Bar */
+			.study-glow-bar {
+				position: absolute;
+				bottom: 2px;
+				height: 3px;
+				width: 80%;
+				background: var(--bloom-accent);
+				border-radius: 2px;
+				box-shadow: 0 0 10px var(--bloom-accent);
+				opacity: 0;
+				transition: opacity 0.3s ease;
+			}
+
+			.is-studying .study-glow-bar {
+				opacity: 1;
+			}
+		</style>
+	</head>
+	<body>
+		<!-- Ambient Backdrop -->
+		<div class="desktop-backdrop"></div>
+		<div class="desktop-grid"></div>
+
+		<!-- Master Interactive Toolbar -->
+		<div class="master-toolbar">
+			<div class="brand-badge">
+				<svg
+					width="14"
+					height="14"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2.5"
+				>
+					<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+					<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+				</svg>
+				STUDENT WORKFLOW SUITE
+			</div>
+
+			<span class="toolbar-label">Progressive Tier:</span>
+			<button class="pill-btn" id="btn-tier1" onclick="setTier(1)">Tier 1: Pill (36px)</button>
+			<button class="pill-btn active" id="btn-tier2" onclick="setTier(2)">
+				Tier 2: Dynamic Drawer
+			</button>
+			<button class="pill-btn" id="btn-tier3" onclick="toggleSideSheet()">
+				Tier 3: Side-Sheet (480px)
+			</button>
+
+			<div
+				style="width: 1px; height: 16px; background: rgba(255, 255, 255, 0.15); margin: 0 4px"
+			></div>
+
+			<span class="toolbar-label">Deadline Urgency:</span>
+			<button class="pill-btn active" onclick="setUrgency('urgent')">Urgent (2h)</button>
+			<button class="pill-btn" onclick="setUrgency('warning')">Medium (5h)</button>
+		</div>
+
+		<!-- ==========================================================================
+       DYNAMIC NOTCH / TIER CONTAINER
+       ========================================================================== -->
+		<div class="notch-anchor">
+			<div class="notch-pill" id="student-notch-pill" data-tier="2">
+				<!-- Concave flares -->
+				<div class="flare-top-left"></div>
+				<div class="flare-top-right"></div>
+
+				<!-- TIER 1: Compact Pill -->
+				<div class="tier1-view" id="tier1-content" onclick="setTier(2)">
+					<div class="mini-mascot-peek">
+						<div class="mini-eye-dot"></div>
+						<div class="mini-eye-dot"></div>
+						<span style="font-size: 11px; margin-left: 4px; font-weight: 600">Yuki</span>
+					</div>
+					<div class="urgency-badge" id="urgency-pill-badge">
+						<span>⚠️</span>
+						<span id="urgency-ticker-text">STQA: 2h 15m</span>
+					</div>
+				</div>
+
+				<!-- TIER 2: Dynamic Island Drawer -->
+				<div class="tier2-view active-tier" id="tier2-content">
+					<!-- Segmented Student Hub Bar -->
+					<div class="student-hub-bar">
+						<button class="hub-tab-btn active" onclick="switchStudentTab('converter', this)">
+							⚡ Converter
+						</button>
+						<button class="hub-tab-btn" onclick="switchStudentTab('compressor', this)">
+							🗜️ LMS Limit
+						</button>
+						<button class="hub-tab-btn" onclick="switchStudentTab('focus', this)">
+							⏳ Deep Work
+						</button>
+						<button class="hub-tab-btn" onclick="switchStudentTab('scratchpad', this)">
+							📋 Scratchpad
+						</button>
+						<button class="hub-tab-btn" onclick="switchStudentTab('citations', this)">
+							📖 Citations
+						</button>
+					</div>
+
+					<!-- 1. Quick Document Converter Panel -->
+					<div class="student-panel active-panel" id="panel-converter">
+						<div class="converter-row">
+							<div class="drop-box-advanced" onclick="triggerConversionDemo()">
+								<div style="font-size: 24px; color: var(--bloom-accent); margin-bottom: 4px">
+									📥
+								</div>
+								<div style="font-size: 12px; font-weight: 700" id="conv-headline">
+									Drop Course Assignment Here
+								</div>
+								<div style="font-size: 10px; color: var(--bloom-text-muted)">
+									Auto-detects PDF / Word / MD · Offline Native
+								</div>
+							</div>
+							<div class="conv-targets-col">
+								<div class="target-action-card" onclick="triggerConversionDemo('docx')">
+									<span>📄 PDF → Word (.docx)</span>
+									<span style="color: var(--bloom-accent)">→</span>
+								</div>
+								<div class="target-action-card" onclick="triggerConversionDemo('pdf')">
+									<span>📑 Word → PDF (.pdf)</span>
+									<span style="color: var(--bloom-accent)">→</span>
+								</div>
+								<div class="target-action-card" onclick="triggerConversionDemo('md')">
+									<span>📝 Markdown Export</span>
+									<span style="color: var(--bloom-accent)">→</span>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- 2. LMS Document Compressor Panel -->
+					<div class="student-panel" id="panel-compressor">
+						<div class="compressor-grid">
+							<div style="font-size: 11px; color: var(--bloom-text-muted)">
+								Campus Portal Cap: Select target file size limit for Moodle / Google Classroom
+							</div>
+							<div class="preset-caps-row">
+								<div class="cap-card active" onclick="selectCap(this, '5 MB')">
+									<div class="cap-title">&lt; 5 MB</div>
+									<div class="cap-sub">LMS Standard Cap</div>
+								</div>
+								<div class="cap-card" onclick="selectCap(this, '10 MB')">
+									<div class="cap-title">&lt; 10 MB</div>
+									<div class="cap-sub">Portal High Limit</div>
+								</div>
+								<div class="cap-card" onclick="selectCap(this, '2 MB')">
+									<div class="cap-title">&lt; 2 MB</div>
+									<div class="cap-sub">Email / Minimal</div>
+								</div>
+							</div>
+							<div class="split-pages-input-row">
+								<span style="font-size: 11px; color: var(--bloom-text-muted)">Page Splitter:</span>
+								<input
+									type="text"
+									class="split-input"
+									value="1-5, 8, 12-15"
+									placeholder="e.g. 1-4, 7-10"
+								/>
+								<button
+									class="pill-btn active"
+									style="padding: 2px 8px; font-size: 10px"
+									onclick="toggleSideSheet()"
+								>
+									Visual Reorder
+								</button>
+							</div>
+						</div>
+					</div>
+
+					<!-- 3. Focus Pomodoro + Lo-Fi Audio Panel -->
+					<div class="student-panel" id="panel-focus">
+						<div class="focus-hud-row">
+							<div class="focus-timer-box">
+								<div
+									style="font-size: 10px; color: var(--bloom-text-muted); text-transform: uppercase"
+								>
+									Deep Study Timer
+								</div>
+								<div class="focus-digits" id="focus-digits-display">25:00</div>
+								<div style="display: flex; gap: 6px; margin-top: 4px">
+									<button class="pill-btn active" id="study-pomo-btn" onclick="toggleStudyTimer()">
+										Start Focus
+									</button>
+									<button class="pill-btn" onclick="resetStudyTimer()">Reset</button>
+								</div>
+							</div>
+							<div class="focus-audio-controls">
+								<div class="lofi-toggle-card" id="lofi-card" onclick="toggleLofiAudio()">
+									<div>
+										<div style="font-size: 11.5px; font-weight: 700">🎧 Lo-Fi Audio Stream</div>
+										<div
+											style="font-size: 9.5px; color: var(--bloom-text-muted)"
+											id="lofi-status-label"
+										>
+											Offline Ambient Synthesis
+										</div>
+									</div>
+									<span id="lofi-play-icon">▶</span>
+								</div>
+								<div
+									style="
+										display: flex;
+										justify-content: space-between;
+										font-size: 10px;
+										color: var(--bloom-text-muted);
+									"
+								>
+									<span>Auto Do-Not-Disturb: <b>ON</b></span>
+									<span>Session: <b>3 / 4</b></span>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- 4. Monospace Scratchpad Panel -->
+					<div class="student-panel" id="panel-scratchpad">
+						<div class="scratchpad-container">
+							<textarea
+								class="scratchpad-textarea"
+								id="student-scratchpad-input"
+								placeholder="// Fast academic clipboard (auto-saved to local memory)...
+- LaTeX equation: \int_0^\infty e^{-x^2} dx = \frac{\sqrt{\pi}}{2}
+- Zoom ID: 948 2210 4492
+- Git commit: feat(parser): implement AST contract gates"
+								oninput="saveScratchpad(this.value)"
+							></textarea>
+							<div class="scratchpad-footer">
+								<span>Auto-saved to localStorage · 3 memory slots</span>
+								<button
+									class="pill-btn"
+									style="padding: 2px 8px; font-size: 10px"
+									onclick="copyScratchpad()"
+								>
+									📋 Copy Markdown
+								</button>
+							</div>
+						</div>
+					</div>
+
+					<!-- 5. Academic Citation Formatter Panel -->
+					<div class="student-panel" id="panel-citations">
+						<div class="citation-container">
+							<div class="citation-input-bar">
+								<input
+									type="text"
+									class="citation-input"
+									id="citation-doi-input"
+									value="10.1145/3377811.3380385"
+									placeholder="Enter DOI, arXiv URL, or ISBN"
+								/>
+								<button
+									class="pill-btn active"
+									style="padding: 4px 10px"
+									onclick="formatCitation()"
+								>
+									Format
+								</button>
+							</div>
+							<div style="display: flex; gap: 6px">
+								<button class="pill-btn active" id="cite-btn-apa" onclick="setCiteStyle('apa')">
+									APA 7th
+								</button>
+								<button class="pill-btn" id="cite-btn-ieee" onclick="setCiteStyle('ieee')">
+									IEEE
+								</button>
+								<button class="pill-btn" id="cite-btn-harvard" onclick="setCiteStyle('harvard')">
+									Harvard
+								</button>
+								<button class="pill-btn" id="cite-btn-bibtex" onclick="setCiteStyle('bibtex')">
+									BibTeX
+								</button>
+							</div>
+							<div class="citation-result-box" id="citation-output-box">
+								Pratama, A., &amp; Satria, B. (2026). Resilient Desktop Shells for Multi-Agent
+								Workstations. ACM Transactions on Software Engineering, 18(2), 142–159.
+								https://doi.org/10.1145/3377811.3380385
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ==========================================================================
+       TIER 3: INTERACTIVE SIDE-SHEET (Overlay / Dedicated Window: 480px)
+       ========================================================================== -->
+		<div class="tier3-side-sheet" id="tier3-sheet">
+			<div class="side-sheet-header">
+				<div class="side-sheet-title"><span>📑</span> PDF Batch Splitter &amp; Page Reordering</div>
+				<button class="pill-btn" onclick="toggleSideSheet()">✕ Close</button>
+			</div>
+			<div class="side-sheet-body">
+				<div style="font-size: 11.5px; color: var(--bloom-text-muted)">
+					Drag thumbnails to reorder pages before exporting to compressed LMS package (&lt; 5MB):
+				</div>
+
+				<div class="pdf-pages-grid">
+					<div class="page-thumb-card">
+						<span class="page-num-badge">P1</span>
+						<div style="font-size: 20px">📄</div>
+						<span style="font-size: 10px; margin-top: 4px">Title &amp; Abstract</span>
+					</div>
+					<div class="page-thumb-card">
+						<span class="page-num-badge">P2</span>
+						<div style="font-size: 20px">📄</div>
+						<span style="font-size: 10px; margin-top: 4px">Literature Review</span>
+					</div>
+					<div class="page-thumb-card">
+						<span class="page-num-badge">P3</span>
+						<div style="font-size: 20px">📊</div>
+						<span style="font-size: 10px; margin-top: 4px">Methodology</span>
+					</div>
+					<div class="page-thumb-card">
+						<span class="page-num-badge">P4</span>
+						<div style="font-size: 20px">📈</div>
+						<span style="font-size: 10px; margin-top: 4px">Results &amp; Data</span>
+					</div>
+					<div class="page-thumb-card">
+						<span class="page-num-badge">P5</span>
+						<div style="font-size: 20px">📄</div>
+						<span style="font-size: 10px; margin-top: 4px">Discussion</span>
+					</div>
+					<div class="page-thumb-card">
+						<span class="page-num-badge">P6</span>
+						<div style="font-size: 20px">📚</div>
+						<span style="font-size: 10px; margin-top: 4px">References</span>
+					</div>
+				</div>
+
+				<div
+					style="
+						background: var(--bloom-group-bg);
+						border: 1px solid var(--bloom-border);
+						border-radius: 12px;
+						padding: 12px;
+						margin-top: 10px;
+					"
+				>
+					<div style="font-size: 12px; font-weight: 700; margin-bottom: 6px">
+						Semester Course Schedule (SKS Tracker)
+					</div>
+					<div
+						style="
+							font-size: 11px;
+							display: flex;
+							justify-content: space-between;
+							padding: 4px 0;
+							border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+						"
+					>
+						<span>STQA (Software Testing &amp; QA)</span>
+						<span style="color: var(--bloom-accent)">3 SKS · A</span>
+					</div>
+					<div
+						style="
+							font-size: 11px;
+							display: flex;
+							justify-content: space-between;
+							padding: 4px 0;
+							border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+						"
+					>
+						<span>Distributed Systems</span>
+						<span style="color: var(--bloom-accent)">4 SKS · A-</span>
+					</div>
+					<div
+						style="font-size: 11px; display: flex; justify-content: space-between; padding: 4px 0"
+					>
+						<span>Undergraduate Thesis</span>
+						<span style="color: #f59e0b">6 SKS · In Progress</span>
+					</div>
+				</div>
+
+				<button
+					class="pill-btn active"
+					style="padding: 10px; border-radius: 12px; font-weight: 700"
+					onclick="alert('Exported merged PDF: Coursework_Merged.pdf (3.8 MB)')"
+				>
+					💾 Export Merged PDF Package
+				</button>
+			</div>
+		</div>
+
+		<!-- ==========================================================================
+       BOTTOM DOCK (WITH ACTIVE STUDY GLOW BAR & SHELF STASH SYNC)
+       ========================================================================== -->
+		<div class="dock-container" id="study-dock">
+			<div class="dock-pill">
+				<div class="dock-flare-left"></div>
+				<div class="dock-flare-right"></div>
+
+				<!-- Academic Tools in Dock -->
+				<div class="dock-item">
+					<div class="dock-icon-box" style="background: linear-gradient(135deg, #2563eb, #1e40af)">
+						📝
+					</div>
+					<div class="study-glow-bar"></div>
+				</div>
+
+				<div class="dock-item">
+					<div class="dock-icon-box" style="background: linear-gradient(135deg, #059669, #047857)">
+						🎓
+					</div>
+					<div class="study-glow-bar"></div>
+				</div>
+
+				<div class="dock-item">
+					<div class="dock-icon-box" style="background: linear-gradient(135deg, #6366f1, #4338ca)">
+						💻
+					</div>
+					<div class="study-glow-bar"></div>
+				</div>
+
+				<!-- Shelf Stash Dock Icon with Sync Badge -->
+				<div
+					class="dock-item"
+					onclick="
+						setTier(2);
+						switchStudentTab('converter', document.querySelector('.hub-tab-btn'));
+					"
+				>
+					<div
+						class="dock-icon-box"
+						style="background: linear-gradient(135deg, #00e5ff, #0284c7); color: #06090e"
+					>
+						📥
+					</div>
+					<div class="dock-counter-badge">5</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ==========================================================================
+       INTERACTIVE BEHAVIOR LOGIC & WEB AUDIO LO-FI SYNTHESIS
+       ========================================================================== -->
+		<script>
+			// Tier Switcher
+			function setTier(tierNum) {
+				const pill = document.getElementById("student-notch-pill");
+				pill.setAttribute("data-tier", tierNum);
+
+				const t1 = document.getElementById("tier1-content");
+				const t2 = document.getElementById("tier2-content");
+
+				if (tierNum === 1) {
+					t1.classList.add("active-tier");
+					t2.classList.remove("active-tier");
+				} else {
+					t1.classList.remove("active-tier");
+					t2.classList.add("active-tier");
+				}
+
+				document.getElementById("btn-tier1").classList.toggle("active", tierNum === 1);
+				document.getElementById("btn-tier2").classList.toggle("active", tierNum === 2);
+			}
+
+			function toggleSideSheet() {
+				const sheet = document.getElementById("tier3-sheet");
+				sheet.classList.toggle("open");
+				document
+					.getElementById("btn-tier3")
+					.classList.toggle("active", sheet.classList.contains("open"));
+			}
+
+			// Tab Switcher inside Tier 2
+			function switchStudentTab(tabId, btn) {
+				document.querySelectorAll(".hub-tab-btn").forEach((b) => b.classList.remove("active"));
+				btn.classList.add("active");
+
+				document
+					.querySelectorAll(".student-panel")
+					.forEach((p) => p.classList.remove("active-panel"));
+				const active = document.getElementById(`panel-${tabId}`);
+				if (active) active.classList.add("active-panel");
+			}
+
+			// Urgency deadline toggle
+			function setUrgency(type) {
+				const badge = document.getElementById("urgency-pill-badge");
+				const text = document.getElementById("urgency-ticker-text");
+				if (type === "urgent") {
+					badge.className = "urgency-badge";
+					text.textContent = "STQA: 2h 15m";
+				} else {
+					badge.className = "urgency-badge warning";
+					text.textContent = "Kripto: 5h 40m";
+				}
+			}
+
+			// Quick conversion simulation
+			function triggerConversionDemo(fmt = "docx") {
+				const headline = document.getElementById("conv-headline");
+				headline.textContent = `Converting to ${fmt.toUpperCase()}...`;
+				setTimeout(() => {
+					headline.textContent = `✓ Ready: Assignment_${fmt.toUpperCase()}.${fmt}`;
+					alert(`Document converted directly to .${fmt} via native backend pipeline!`);
+				}, 700);
+			}
+
+			// Preset selector in compressor
+			function selectCap(el, cap) {
+				document.querySelectorAll(".cap-card").forEach((c) => c.classList.remove("active"));
+				el.classList.add("active");
+				alert(`LMS Document upload target limit set to ${cap}`);
+			}
+
+			// Study Pomodoro Timer
+			let studySeconds = 25 * 60;
+			let studyTimer = null;
+			function updateStudyTimerDisplay() {
+				const m = String(Math.floor(studySeconds / 60)).padStart(2, "0");
+				const s = String(studySeconds % 60).padStart(2, "0");
+				document.getElementById("focus-digits-display").textContent = `${m}:${s}`;
+			}
+
+			function toggleStudyTimer() {
+				const btn = document.getElementById("study-pomo-btn");
+				const dock = document.getElementById("study-dock");
+				if (studyTimer) {
+					clearInterval(studyTimer);
+					studyTimer = null;
+					btn.textContent = "Resume Focus";
+					dock.classList.remove("is-studying");
+				} else {
+					studyTimer = setInterval(() => {
+						if (studySeconds > 0) {
+							studySeconds--;
+							updateStudyTimerDisplay();
+						} else {
+							clearInterval(studyTimer);
+							studyTimer = null;
+							btn.textContent = "Completed!";
+							dock.classList.remove("is-studying");
+						}
+					}, 1000);
+					btn.textContent = "Pause Focus";
+					dock.classList.add("is-studying");
+				}
+			}
+
+			function resetStudyTimer() {
+				if (studyTimer) clearInterval(studyTimer);
+				studyTimer = null;
+				studySeconds = 25 * 60;
+				updateStudyTimerDisplay();
+				document.getElementById("study-pomo-btn").textContent = "Start Focus";
+				document.getElementById("study-dock").classList.remove("is-studying");
+			}
+
+			// Lo-Fi Audio Web Audio API Pure Synthetic Oscillator (Offline!)
+			let audioCtx = null;
+			let noiseNode = null;
+			let isPlayingLofi = false;
+
+			function toggleLofiAudio() {
+				const card = document.getElementById("lofi-card");
+				const icon = document.getElementById("lofi-play-icon");
+				const status = document.getElementById("lofi-status-label");
+
+				if (!isPlayingLofi) {
+					try {
+						audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+						// Generate synthetic pink/rain noise for lo-fi focus
+						const bufferSize = audioCtx.sampleRate * 2;
+						const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+						const data = buffer.getChannelData(0);
+						let b0 = 0,
+							b1 = 0,
+							b2 = 0,
+							b3 = 0,
+							b4 = 0;
+						for (let i = 0; i < bufferSize; i++) {
+							const white = Math.random() * 2 - 1;
+							b0 = 0.99886 * b0 + white * 0.0555179;
+							b1 = 0.99332 * b1 + white * 0.0750759;
+							b2 = 0.969 * b2 + white * 0.153852;
+							b3 = 0.8665 * b3 + white * 0.3104856;
+							b4 = 0.55 * b4 + white * 0.5329522;
+							data[i] = (b0 + b1 + b2 + b3 + b4) * 0.04;
+						}
+						noiseNode = audioCtx.createBufferSource();
+						noiseNode.buffer = buffer;
+						noiseNode.loop = true;
+
+						const filter = audioCtx.createBiquadFilter();
+						filter.type = "lowpass";
+						filter.frequency.setValueAtTime(550, audioCtx.currentTime);
+
+						noiseNode.connect(filter);
+						filter.connect(audioCtx.destination);
+						noiseNode.start();
+
+						isPlayingLofi = true;
+						card.classList.add("playing");
+						icon.textContent = "⏸";
+						status.textContent = "Playing Synthetic Lo-Fi Ambience";
+					} catch (e) {
+						console.warn("AudioContext not allowed without gesture", e);
+					}
+				} else {
+					if (noiseNode) {
+						noiseNode.stop();
+						noiseNode.disconnect();
+					}
+					isPlayingLofi = false;
+					card.classList.remove("playing");
+					icon.textContent = "▶";
+					status.textContent = "Offline Ambient Synthesis";
+				}
+			}
+
+			// Scratchpad Auto-save
+			function saveScratchpad(text) {
+				try {
+					localStorage.setItem("yuki_student_scratchpad", text);
+				} catch (e) {}
+			}
+
+			function copyScratchpad() {
+				const text = document.getElementById("student-scratchpad-input").value;
+				navigator.clipboard.writeText(text);
+				alert("Copied scratchpad contents to clipboard!");
+			}
+
+			// Load scratchpad from localStorage on init
+			try {
+				const saved = localStorage.getItem("yuki_student_scratchpad");
+				if (saved) document.getElementById("student-scratchpad-input").value = saved;
+			} catch (e) {}
+
+			// Citations
+			const citationsData = {
+				apa: "Pratama, A., & Satria, B. (2026). Resilient Desktop Shells for Multi-Agent Workstations. ACM Transactions on Software Engineering, 18(2), 142–159. https://doi.org/10.1145/3377811.3380385",
+				ieee: 'A. Pratama and B. Satria, "Resilient Desktop Shells for Multi-Agent Workstations," ACM Trans. Softw. Eng., vol. 18, no. 2, pp. 142-159, 2026, doi: 10.1145/3377811.3380385.',
+				harvard:
+					"Pratama, A. and Satria, B. (2026) 'Resilient Desktop Shells for Multi-Agent Workstations', ACM Transactions on Software Engineering, 18(2), pp. 142–159.",
+				bibtex: `@article{pratama2026resilient,
+  author = {Alexandria Pratama and Bima Satria},
+  title = {Resilient Desktop Shells for Multi-Agent Workstations},
+  journal = {ACM Transactions on Software Engineering},
+  volume = {18},
+  number = {2},
+  pages = {142--159},
+  year = {2026},
+  doi = {10.1145/3377811.3380385}
+}`
+			};
+
+			function setCiteStyle(style) {
+				["apa", "ieee", "harvard", "bibtex"].forEach((s) => {
+					document.getElementById(`cite-btn-${s}`).classList.toggle("active", s === style);
+				});
+				document.getElementById("citation-output-box").textContent = citationsData[style];
+			}
+
+			function formatCitation() {
+				setCiteStyle("apa");
+				alert("Resolved citation from DOI via local scholarly catalog!");
+			}
+		</script>
+	</body>
+</html>

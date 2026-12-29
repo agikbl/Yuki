@@ -1,0 +1,444 @@
+/* ==============================================================================
+   PrayerSkyBanner.css - Real-Time Procedural Sky & Celestial Horizon for Yuki
+   ============================================================================== */
+
+.prayer-sky-banner {
+	position: relative;
+	width: 100%;
+	min-height: 140px;
+	border-radius: 16px;
+	overflow: hidden;
+	color: #ffffff;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	user-select: none;
+	box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+	transition: background 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	padding: 12px 14px;
+	box-sizing: border-box;
+}
+
+.prayer-sky-banner.compact {
+	min-height: 80px;
+	padding: 8px 12px;
+}
+
+/* 7 Sky Phase Background Gradients */
+.prayer-sky-phase-qiyam {
+	background: linear-gradient(180deg, #050515 0%, #0c0d28 55%, #18193f 100%);
+}
+
+.prayer-sky-phase-subuh {
+	background: linear-gradient(180deg, #120e29 0%, #2b1f48 40%, #7c3f58 75%, #d97757 100%);
+}
+
+.prayer-sky-phase-syuruq_dhuha {
+	background: linear-gradient(180deg, #2563eb 0%, #60a5fa 45%, #fed7aa 85%, #fef3c7 100%);
+}
+
+.prayer-sky-phase-zuhur {
+	background: linear-gradient(180deg, #0284c7 0%, #38bdf8 50%, #93c5fd 100%);
+}
+
+.prayer-sky-phase-asr {
+	background: linear-gradient(180deg, #0369a1 0%, #38bdf8 40%, #fcd34d 85%, #fb923c 100%);
+}
+
+.prayer-sky-phase-maghrib {
+	background: linear-gradient(
+		180deg,
+		#1e1b4b 0%,
+		#581c87 35%,
+		#991b1b 65%,
+		#ea580c 85%,
+		#facc15 100%
+	);
+}
+
+.prayer-sky-phase-isya {
+	background: linear-gradient(180deg, #0a0a1a 0%, #151632 45%, #252850 85%, #1e293b 100%);
+}
+
+/* Background Stars */
+.prayer-sky-stars {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	overflow: hidden;
+}
+
+.prayer-sky-star {
+	position: absolute;
+	border-radius: 50%;
+	background: #ffffff;
+	box-shadow: 0 0 4px #ffffff;
+	animation: prayer-star-twinkle infinite alternate ease-in-out;
+}
+
+@keyframes prayer-star-twinkle {
+	0% {
+		opacity: 0.2;
+		transform: scale(0.8);
+	}
+	100% {
+		opacity: 1;
+		transform: scale(1.3);
+	}
+}
+
+/* SVG Celestial Trajectory Arc */
+.prayer-sky-arc-svg {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
+/* Celestial Bodies */
+.prayer-sky-sun {
+	position: absolute;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	background: radial-gradient(circle, #fffbeb 20%, #f59e0b 70%, #d97706 100%);
+	box-shadow:
+		0 0 20px rgba(245, 158, 11, 0.8),
+		0 0 35px rgba(251, 191, 36, 0.4);
+	transform: translate(-50%, -50%);
+	pointer-events: none;
+	transition:
+		left 1s ease-out,
+		top 1s ease-out;
+}
+
+.prayer-sky-moon {
+	position: absolute;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: #f1f5f9;
+	box-shadow: 0 0 14px rgba(241, 245, 249, 0.8);
+	transform: translate(-50%, -50%);
+	overflow: hidden;
+	pointer-events: none;
+	transition:
+		left 1s ease-out,
+		top 1s ease-out;
+}
+
+.prayer-sky-moon-shadow {
+	position: absolute;
+	inset: 0;
+	background: rgba(10, 10, 26, 0.85);
+	border-radius: 50%;
+	transform-origin: left center;
+}
+
+/* Header Area */
+.prayer-sky-header {
+	position: relative;
+	z-index: 2;
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+}
+
+.prayer-sky-title-area {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.prayer-sky-city {
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: -0.2px;
+	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.prayer-sky-phase-label {
+	font-size: 10px;
+	font-weight: 500;
+	opacity: 0.85;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.prayer-sky-next-badge {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	background: rgba(0, 0, 0, 0.35);
+	backdrop-filter: blur(8px);
+	padding: 4px 8px;
+	border-radius: 8px;
+	border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.prayer-sky-next-name {
+	font-size: 10px;
+	font-weight: 700;
+	color: #fbbf24;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+.prayer-sky-countdown {
+	font-size: 11px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Minimalist Horizon */
+.prayer-sky-horizon {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	height: 1px;
+	background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+	margin: 8px 0 6px 0;
+}
+
+/* Timeline Chips */
+.prayer-sky-timeline {
+	position: relative;
+	z-index: 2;
+	display: grid;
+	grid-template-columns: repeat(8, 1fr);
+	gap: 4px;
+}
+
+.prayer-sky-chip {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 4px 2px;
+	background: rgba(0, 0, 0, 0.35);
+	backdrop-filter: blur(6px);
+	border: 1px solid rgba(255, 255, 255, 0.08);
+	border-radius: 6px;
+	font-size: 9px;
+	line-height: 1.2;
+}
+
+.prayer-sky-chip.is-next {
+	background: rgba(245, 158, 11, 0.25);
+	border-color: rgba(245, 158, 11, 0.6);
+	box-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
+}
+
+.prayer-chip-label {
+	font-weight: 600;
+	opacity: 0.8;
+}
+
+.prayer-sky-chip.is-next .prayer-chip-label {
+	color: #fbbf24;
+	opacity: 1;
+}
+
+.prayer-chip-time {
+	font-weight: 700;
+	font-family: monospace;
+	font-size: 8.5px;
+}
+
+/* Micro-Indicator in Collapsed Notch Pill */
+.prayer-micro-indicator {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 7px;
+	margin-left: 6px;
+	border-radius: 10px;
+	background: rgba(245, 158, 11, 0.18);
+	border: 1px solid rgba(245, 158, 11, 0.35);
+	color: #fbbf24;
+	font-size: 10px;
+	font-weight: 700;
+	cursor: pointer;
+	letter-spacing: 0.02em;
+	transition:
+		background-color,
+		border-color,
+		box-shadow,
+		color,
+		opacity,
+		transform 0.2s ease;
+	animation: prayer-pulse 2s infinite ease-in-out;
+}
+
+.prayer-micro-indicator:hover {
+	background: rgba(245, 158, 11, 0.3);
+	border-color: rgba(245, 158, 11, 0.55);
+}
+
+@keyframes prayer-pulse {
+	0%,
+	100% {
+		box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4);
+	}
+	50% {
+		box-shadow: 0 0 6px 1px rgba(245, 158, 11, 0.2);
+	}
+}
+
+.prayer-notch-pill-reminder {
+	font-size: 11px;
+	font-weight: 600;
+	color: #fef08a;
+	white-space: nowrap;
+	padding: 0 6px;
+	text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+/* Active Prayer Time Modal */
+.prayer-active-modal-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 99999;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(0, 0, 0, 0.65);
+	backdrop-filter: blur(12px);
+	animation: prayer-fade-in 0.2s ease-out;
+}
+
+.prayer-active-modal-card {
+	width: 90%;
+	max-width: 360px;
+	background: #0f172a;
+	border: 1px solid rgba(245, 158, 11, 0.4);
+	border-radius: 18px;
+	padding: 20px;
+	box-shadow:
+		0 16px 40px rgba(0, 0, 0, 0.6),
+		0 0 30px rgba(245, 158, 11, 0.15);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	color: #ffffff;
+}
+
+.prayer-active-modal-badge {
+	font-size: 10px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: #f59e0b;
+	background: rgba(245, 158, 11, 0.15);
+	padding: 3px 10px;
+	border-radius: 20px;
+	margin-bottom: 8px;
+}
+
+.prayer-active-modal-title {
+	font-size: 18px;
+	font-weight: 800;
+	margin: 0 0 6px 0;
+	color: #ffffff;
+}
+
+.prayer-active-modal-desc {
+	font-size: 12px;
+	color: #94a3b8;
+	margin: 0 0 16px 0;
+	line-height: 1.4;
+}
+
+.prayer-iqamah-card {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	background: rgba(255, 255, 255, 0.04);
+	border: 1px solid rgba(255, 255, 255, 0.08);
+	padding: 10px 14px;
+	border-radius: 12px;
+	margin-bottom: 16px;
+	box-sizing: border-box;
+}
+
+.prayer-iqamah-label {
+	font-size: 10px;
+	color: #94a3b8;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	margin-bottom: 2px;
+}
+
+.prayer-iqamah-timer {
+	font-size: 24px;
+	font-weight: 800;
+	font-family: monospace;
+	color: #34d399;
+}
+
+.prayer-active-actions {
+	display: flex;
+	gap: 10px;
+	width: 100%;
+}
+
+.prayer-active-stop-btn {
+	flex: 1;
+	background: #dc2626;
+	color: #ffffff;
+	border: none;
+	padding: 9px 12px;
+	border-radius: 10px;
+	font-size: 12px;
+	font-weight: 700;
+	cursor: pointer;
+	box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+	transition:
+		background-color,
+		border-color,
+		box-shadow,
+		color,
+		opacity,
+		transform 0.15s ease;
+}
+
+.prayer-active-stop-btn:hover {
+	background: #b91c1c;
+}
+
+.prayer-active-close-btn {
+	flex: 1;
+	background: rgba(255, 255, 255, 0.1);
+	color: #ffffff;
+	border: 1px solid rgba(255, 255, 255, 0.15);
+	padding: 9px 12px;
+	border-radius: 10px;
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+	transition:
+		background-color,
+		border-color,
+		box-shadow,
+		color,
+		opacity,
+		transform 0.15s ease;
+}
+
+.prayer-active-close-btn:hover {
+	background: rgba(255, 255, 255, 0.18);
+}
+
+@keyframes prayer-fade-in {
+	from {
+		opacity: 0;
+		transform: scale(0.96);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}

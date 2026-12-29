@@ -1,0 +1,7 @@
+Your Windows desktop has been asleep for years. Yuki wakes it up with spring physics, an adaptive dynamic island, and a real dock.
+
+✨ 5-Band Audio Visualizer & Command Center
+🚀 Native Taskbar replacement with live previews
+⚡ Built with Tauri v2, Rust & React 19
+
+Clone & try it out: https://github.com/SehajveerSingh2005/yuki

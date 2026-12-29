@@ -1,0 +1,98 @@
+{
+	"timestamp": "2026-11-04T01:39:06.694Z",
+	"durationMs": 2657,
+	"totalFiles": 11,
+	"passedFiles": 11,
+	"totalSubtestsPassed": 147,
+	"totalSubtestsFailed": 0,
+	"results": [
+		{
+			"tier": "Tier 1",
+			"file": "tests\\e2e\\tier1-features\\t1-calendar-agenda.test.mjs",
+			"passed": true,
+			"checks": 24,
+			"failed": 0,
+			"durationMs": 255
+		},
+		{
+			"tier": "Tier 1",
+			"file": "tests\\e2e\\tier1-features\\t1-mascot-eye.test.mjs",
+			"passed": true,
+			"checks": 30,
+			"failed": 0,
+			"durationMs": 267
+		},
+		{
+			"tier": "Tier 1",
+			"file": "tests\\e2e\\tier1-features\\t1-notch-customization.test.mjs",
+			"passed": true,
+			"checks": 24,
+			"failed": 0,
+			"durationMs": 261
+		},
+		{
+			"tier": "Tier 1",
+			"file": "tests\\e2e\\tier1-features\\t1-scope-preservation.test.mjs",
+			"passed": true,
+			"checks": 8,
+			"failed": 0,
+			"durationMs": 232
+		},
+		{
+			"tier": "Tier 1",
+			"file": "tests\\e2e\\tier1-features\\t1-urgent-bubble.test.mjs",
+			"passed": true,
+			"checks": 18,
+			"failed": 0,
+			"durationMs": 297
+		},
+		{
+			"tier": "Tier 2",
+			"file": "tests\\e2e\\tier2-boundaries\\t2-calendar-boundaries.test.mjs",
+			"passed": true,
+			"checks": 7,
+			"failed": 0,
+			"durationMs": 218
+		},
+		{
+			"tier": "Tier 2",
+			"file": "tests\\e2e\\tier2-boundaries\\t2-hit-test-boundaries.test.mjs",
+			"passed": true,
+			"checks": 7,
+			"failed": 0,
+			"durationMs": 217
+		},
+		{
+			"tier": "Tier 2",
+			"file": "tests\\e2e\\tier2-boundaries\\t2-mascot-boundaries.test.mjs",
+			"passed": true,
+			"checks": 8,
+			"failed": 0,
+			"durationMs": 218
+		},
+		{
+			"tier": "Tier 2",
+			"file": "tests\\e2e\\tier2-boundaries\\t2-urgent-boundaries.test.mjs",
+			"passed": true,
+			"checks": 8,
+			"failed": 0,
+			"durationMs": 230
+		},
+		{
+			"tier": "Tier 3",
+			"file": "tests\\e2e\\tier3-combinations\\t3-cross-feature-combinations.test.mjs",
+			"passed": true,
+			"checks": 8,
+			"failed": 0,
+			"durationMs": 233
+		},
+		{
+			"tier": "Tier 4",
+			"file": "tests\\e2e\\tier4-scenarios\\t4-real-world-scenarios.test.mjs",
+			"passed": true,
+			"checks": 5,
+			"failed": 0,
+			"durationMs": 221
+		}
+	]
+}

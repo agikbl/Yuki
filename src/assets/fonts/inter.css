@@ -1,0 +1,11 @@
+/* Inter (latin subset, variable weight) bundled locally.
+   The app used to pull this from fonts.googleapis.com via a CSS @import, which
+   is render-blocking inside the WebView: the notch painted with a fallback font
+   and then reflowed, and an offline-first app needed the network to look right. */
+@font-face {
+	font-family: "Inter";
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url("./inter-latin-var.woff2") format("woff2");
+}

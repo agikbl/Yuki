@@ -1,0 +1,2543 @@
+/* ===== Nusa Extension Styles for Bloom Island ===== */
+
+/* Base Panel Container for all expanded Nusa cards (Starts cleanly under top 36px bar) */
+.nusa-panel-container {
+	position: absolute;
+	top: 36px;
+	left: 0;
+	width: 100%;
+	height: calc(100% - 36px);
+	box-sizing: border-box;
+	z-index: 2;
+	overflow: hidden;
+	border-radius: 0 0 28px 28px;
+	background: transparent;
+}
+
+/* 1. Mascot Eyes (Living AI Notch) - Pure Black Integration */
+.nusa-mascot-container {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: transparent;
+	pointer-events: none;
+	overflow: hidden;
+}
+
+.nusa-mascot-container {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: transparent;
+	overflow: visible;
+	cursor: pointer;
+}
+
+/* ==========================================================================
+   YUKI LIVING MASCOT VECTOR SYSTEM (PARAMETRIC SVG)
+   ========================================================================== */
+.yuki-mascot-root {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	user-select: none;
+	cursor: pointer;
+	transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.yuki-mascot-root:hover {
+	transform: scale(1.06);
+}
+
+.yuki-mascot-svg {
+	width: 76px;
+	height: 24px;
+	overflow: visible;
+	transition: all 0.3s ease;
+}
+
+.yuki-eye {
+	transform-origin: center;
+	transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.yuki-eye-shape-group {
+	will-change: transform;
+	transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.yuki-eye-capsule {
+	fill: var(--yuki-eye-color, #00e5ff);
+	transition:
+		opacity 0.2s ease,
+		transform 0.2s ease;
+}
+
+/* Hidden curves for happy / sleeping states */
+.yuki-happy-arc,
+.yuki-sleep-arc {
+	stroke: var(--yuki-eye-color, #00e5ff);
+	opacity: 0;
+	stroke-dasharray: 40;
+	stroke-dashoffset: 40;
+	transition:
+		opacity 0.2s ease,
+		stroke-dashoffset 0.25s ease-out;
+}
+
+/* Starburst and Equalizer parametric elements */
+.orbital-ring circle {
+	fill: var(--yuki-eye-color, #00e5ff);
+}
+
+.yuki-starburst {
+	fill: var(--yuki-eye-color, #00e5ff);
+	opacity: 0;
+	pointer-events: none;
+	transform-origin: center;
+	transition: opacity 0.2s ease;
+}
+
+.yuki-equalizer-bars {
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.2s ease;
+}
+
+.yuki-eq-bar {
+	fill: var(--yuki-eye-color, #00e5ff);
+	transform-origin: 50% 100%;
+	transform-box: fill-box;
+	will-change: transform;
+}
+
+/* Natural Blinking Animation */
+.is-blinking .yuki-eye {
+	animation: yukiBlink 0.12s ease-in-out forwards;
+}
+
+@keyframes yukiBlink {
+	0%,
+	100% {
+		transform: scaleY(1);
+	}
+	50% {
+		transform: scaleY(0.08);
+	}
+}
+
+/* Floating Zzz particle */
+.zzz-particle {
+	position: absolute;
+	top: -8px;
+	right: -4px;
+	font-size: 10px;
+	font-weight: 800;
+	font-family: ui-monospace, SFMono-Regular, monospace;
+	color: var(--yuki-eye-color, #00e5ff);
+	animation: yukiZzzFloat 2.6s infinite ease-in-out;
+	pointer-events: none;
+}
+
+@keyframes yukiZzzFloat {
+	0% {
+		opacity: 0;
+		transform: translate3d(0, 2px, 0) scale(0.7);
+	}
+	40% {
+		opacity: 0.9;
+		transform: translate3d(3px, -3px, 0) scale(1);
+	}
+	80% {
+		opacity: 0.4;
+		transform: translate3d(6px, -8px, 0) scale(1.15);
+	}
+	100% {
+		opacity: 0;
+		transform: translate3d(8px, -12px, 0) scale(1.2);
+	}
+}
+
+/* ==========================================================================
+   VISUAL STATE MODES (10 MUSIC + 10 IDLE ANIMATIONS - STRICT ZERO MOUTH)
+   ========================================================================== */
+
+/* ─── 10 MUSIC-LISTENING ANIMATIONS (R1) ─── */
+
+/* 1. Music Bounce: Up-down capsule bounce with squash & stretch */
+.mood-music-bounce .yuki-eye {
+	animation: yukiMusicBounce 0.6s cubic-bezier(0.28, 0.84, 0.42, 1) infinite alternate;
+}
+@keyframes yukiMusicBounce {
+	0% {
+		transform: translateY(0) scale(1, 1);
+	}
+	50% {
+		transform: translateY(-4px) scale(0.96, 1.06);
+	}
+	100% {
+		transform: translateY(0.8px) scale(1.05, 0.92);
+	}
+}
+
+/* 2. Music Vibe: Happy arcs (^ ^) with rhythmic melodic side-to-side sway (legacy singing/listening) */
+.mood-music-vibe .yuki-eye-capsule,
+.mood-singing .yuki-eye-capsule,
+.mood-listening .yuki-eye-capsule {
+	opacity: 0;
+}
+.mood-music-vibe .yuki-happy-arc,
+.mood-singing .yuki-happy-arc,
+.mood-listening .yuki-happy-arc {
+	opacity: 1;
+	stroke-dashoffset: 0;
+	transform-box: fill-box;
+	transform-origin: center;
+}
+.mood-music-vibe,
+.mood-singing,
+.mood-listening {
+	animation: yukiMusicVibeSway 0.85s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
+}
+@keyframes yukiMusicVibeSway {
+	0% {
+		transform: translateY(1px) rotate(-3.5deg) scale(0.98);
+	}
+	50% {
+		transform: translateY(-2px) rotate(0deg) scale(1.02);
+	}
+	100% {
+		transform: translateY(0px) rotate(3.5deg) scale(1);
+	}
+}
+
+/* 3. Music Pulse: Subwoofer kick scale expansion */
+.mood-music-pulse .yuki-eye {
+	animation: yukiMusicPulse 0.48s cubic-bezier(0.1, 0.9, 0.2, 1) infinite alternate;
+}
+@keyframes yukiMusicPulse {
+	0% {
+		transform: scale(0.88);
+		opacity: 0.85;
+	}
+	100% {
+		transform: scale(1.14);
+		opacity: 1;
+	}
+}
+
+/* 4. Music Wave: Harmonic liquid wave (alternating left/right elevation) */
+.mood-music-wave .left-eye {
+	animation: yukiMusicWave 0.72s ease-in-out infinite alternate;
+}
+.mood-music-wave .right-eye {
+	animation: yukiMusicWave 0.72s ease-in-out -0.36s infinite alternate;
+}
+@keyframes yukiMusicWave {
+	0% {
+		transform: translateY(2px) scaleY(0.94);
+	}
+	100% {
+		transform: translateY(-3.5px) scaleY(1.08);
+	}
+}
+
+/* 5. Music Equalizer: Dynamic stereo VU meter bar eyes */
+.mood-music-equalizer .yuki-eye-capsule {
+	opacity: 0;
+}
+.mood-music-equalizer .yuki-equalizer-bars {
+	opacity: 1;
+}
+.mood-music-equalizer .yuki-eq-bar-1 {
+	animation: yukiEqBounce1 0.34s ease-in-out infinite alternate;
+}
+.mood-music-equalizer .yuki-eq-bar-2 {
+	animation: yukiEqBounce2 0.48s ease-in-out infinite alternate;
+}
+.mood-music-equalizer .yuki-eq-bar-3 {
+	animation: yukiEqBounce3 0.28s ease-in-out infinite alternate;
+}
+@keyframes yukiEqBounce1 {
+	0% {
+		transform: scaleY(0.35);
+	}
+	100% {
+		transform: scaleY(1.18);
+	}
+}
+@keyframes yukiEqBounce2 {
+	0% {
+		transform: scaleY(1.05);
+	}
+	100% {
+		transform: scaleY(0.4);
+	}
+}
+@keyframes yukiEqBounce3 {
+	0% {
+		transform: scaleY(0.3);
+	}
+	100% {
+		transform: scaleY(1.12);
+	}
+}
+
+/* 6. Music Half-Closed: Chill acoustic relaxation */
+.mood-music-half-closed .yuki-eye {
+	transform: scaleY(0.48);
+}
+.mood-music-half-closed {
+	animation: yukiMusicHalfClosedFloat 2s ease-in-out infinite alternate;
+}
+@keyframes yukiMusicHalfClosedFloat {
+	0% {
+		transform: translateY(0px) rotate(-1.5deg);
+	}
+	100% {
+		transform: translateY(-2px) rotate(1.5deg);
+	}
+}
+
+/* 7. Music Sparkle: Diamond starburst eyes */
+.mood-music-sparkle .yuki-eye-capsule {
+	opacity: 0;
+}
+.mood-music-sparkle .yuki-starburst {
+	opacity: 1;
+	animation: yukiMusicSparkleBurst 0.75s ease-in-out infinite alternate;
+}
+@keyframes yukiMusicSparkleBurst {
+	0% {
+		transform: scale(0.82) rotate(-8deg);
+	}
+	100% {
+		transform: scale(1.18) rotate(12deg);
+	}
+}
+
+/* 8. Music Headbang: High-energy EDM snap */
+.mood-music-headbang {
+	animation: yukiMusicHeadbang 0.36s cubic-bezier(0.2, 0.9, 0.3, 1) infinite alternate;
+}
+@keyframes yukiMusicHeadbang {
+	0% {
+		transform: translateY(-4px) scale(0.95, 1.08);
+	}
+	100% {
+		transform: translateY(2.5px) scale(1.1, 0.82);
+	}
+}
+
+/* 9. Music Sway: Ballad / waltz smooth glide */
+.mood-music-sway {
+	animation: yukiMusicSwayGlide 1.6s ease-in-out infinite alternate;
+}
+@keyframes yukiMusicSwayGlide {
+	0% {
+		transform: translate3d(-3.5px, 0.8px, 0) rotate(-2.5deg);
+	}
+	100% {
+		transform: translate3d(3.5px, 0.8px, 0) rotate(2.5deg);
+	}
+}
+
+/* 10. Music Blink-Sync: Syncopated beat double-wink */
+.mood-music-blink-sync .left-eye {
+	animation: yukiMusicBlinkLeft 1.4s ease-in-out infinite;
+}
+.mood-music-blink-sync .right-eye {
+	animation: yukiMusicBlinkRight 1.4s ease-in-out infinite;
+}
+@keyframes yukiMusicBlinkLeft {
+	0%,
+	8%,
+	22%,
+	100% {
+		transform: scaleY(1);
+	}
+	15% {
+		transform: scaleY(0.08);
+	}
+}
+@keyframes yukiMusicBlinkRight {
+	0%,
+	58%,
+	72%,
+	100% {
+		transform: scaleY(1);
+	}
+	65% {
+		transform: scaleY(0.08);
+	}
+}
+
+/* ─── 10 RANDOM ACTIVITY / IDLE ANIMATIONS (R1) ─── */
+
+/* 1. Idle Breathe: Ambient calm respiration (legacy normal) */
+.mood-idle-breathe .yuki-eye,
+.mood-normal .yuki-eye {
+	animation: yukiNormalBreathe 3.8s infinite ease-in-out;
+}
+@keyframes yukiNormalBreathe {
+	0%,
+	100% {
+		transform: scaleY(1);
+	}
+	50% {
+		transform: scaleY(0.96);
+	}
+}
+
+/* 2. Idle Look-Around: Desktop scanning saccades (legacy saccade) */
+.mood-idle-look-around .yuki-eye-shape-group,
+.mood-saccade .yuki-eye-shape-group {
+	animation: yukiSaccadeDrift 2.2s infinite cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes yukiSaccadeDrift {
+	0%,
+	100% {
+		transform: translate3d(0, 0, 0);
+	}
+	25% {
+		transform: translate3d(-3.5px, -1px, 0);
+	}
+	65% {
+		transform: translate3d(3.5px, 0.6px, 0);
+	}
+}
+
+/* 3. Idle Drowsy: Heavy drooping eyelids (legacy drowsy) */
+.mood-idle-drowsy .yuki-eye,
+.mood-drowsy .yuki-eye {
+	animation: yukiDrowsyDrift 4s infinite ease-in-out;
+}
+@keyframes yukiDrowsyDrift {
+	0%,
+	100% {
+		transform: scaleY(0.42);
+	}
+	50% {
+		transform: scaleY(0.25);
+	}
+}
+
+/* 4. Idle Sleep: Deep slumber with Zzz particles (legacy sleeping) */
+.mood-idle-sleep .yuki-eye-capsule,
+.mood-sleeping .yuki-eye-capsule {
+	opacity: 0;
+}
+.mood-idle-sleep .yuki-sleep-arc,
+.mood-sleeping .yuki-sleep-arc {
+	opacity: 1;
+	stroke-dashoffset: 0;
+}
+.mood-idle-sleep .yuki-eye,
+.mood-sleeping .yuki-eye {
+	animation: yukiSleepBreathe 4.2s infinite ease-in-out;
+}
+@keyframes yukiSleepBreathe {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	50% {
+		transform: translateY(0.8px);
+	}
+}
+
+/* 5. Idle Curious: Inquisitive head tilt & wide eyes */
+.mood-idle-curious .yuki-eye {
+	transform: scale(1.12);
+}
+.mood-idle-curious {
+	animation: yukiIdleCurious 2.5s ease-in-out infinite alternate;
+}
+@keyframes yukiIdleCurious {
+	0% {
+		transform: translateY(0) rotate(0deg);
+	}
+	100% {
+		transform: translateY(-1.5px) rotate(-5deg);
+	}
+}
+
+/* 6. Idle Thinking: Neural data processing with orbital sparks (legacy thinking) */
+.mood-idle-thinking .yuki-eye,
+.mood-thinking .yuki-eye {
+	transform: scaleY(0.82);
+}
+.mood-idle-thinking .orbital-ring,
+.mood-thinking .orbital-ring {
+	transform-origin: 38px 12px;
+	animation: yukiOrbitalSpin 1.4s linear infinite;
+}
+@keyframes yukiOrbitalSpin {
+	0% {
+		transform: rotate(0deg);
+	}
+	100% {
+		transform: rotate(360deg);
+	}
+}
+
+/* 7. Idle Happy Hop: Delighted joy celebration (legacy happy) */
+.mood-idle-happy-hop .yuki-eye-capsule,
+.mood-happy .yuki-eye-capsule {
+	opacity: 0;
+}
+.mood-idle-happy-hop .yuki-happy-arc,
+.mood-happy .yuki-happy-arc {
+	opacity: 1;
+	stroke-dashoffset: 0;
+}
+.mood-idle-happy-hop,
+.mood-happy {
+	animation: yukiHappyHop 0.55s ease infinite alternate;
+}
+@keyframes yukiHappyHop {
+	0% {
+		transform: translateY(0);
+	}
+	100% {
+		transform: translateY(-3.5px);
+	}
+}
+
+/* 8. Idle Focus: Laser study focus (legacy focus) */
+.mood-idle-focus .yuki-eye,
+.mood-focus .yuki-eye {
+	transform: scaleY(0.68) scaleX(1.05);
+}
+
+/* 9. Idle Glance-Side: Mischievous side-eye peek */
+.mood-idle-glance-side .yuki-eye-shape-group {
+	animation: yukiGlanceSide 2.6s ease-in-out infinite alternate;
+}
+@keyframes yukiGlanceSide {
+	0% {
+		transform: translate3d(0, 0, 0) scaleY(1);
+	}
+	100% {
+		transform: translate3d(5.2px, 0.4px, 0) scaleY(0.85);
+	}
+}
+
+/* 10. Idle Wink: Playful charm wink (left open, right happy arc) */
+.mood-idle-wink .right-eye .yuki-eye-capsule {
+	opacity: 0;
+}
+.mood-idle-wink .right-eye .yuki-happy-arc {
+	opacity: 1;
+	stroke-dashoffset: 0;
+}
+.mood-idle-wink {
+	animation: yukiIdleWink 1.8s ease-in-out infinite;
+}
+@keyframes yukiIdleWink {
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+	50% {
+		transform: rotate(3deg) translateY(-1px);
+	}
+}
+
+/* Mascot & Clock Combo Layout */
+.mascot-clock-combo {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	width: 100%;
+	height: 100%;
+	box-sizing: border-box;
+}
+
+.mascot-clock-combo .yuki-mascot-root {
+	flex-shrink: 0;
+	width: 76px;
+	height: 24px;
+}
+
+.mascot-clock-combo .time-center {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+/* Legacy fallback bindings */
+.nusa-mascot-ambient {
+	position: absolute;
+	width: 80px;
+	height: 20px;
+	border-radius: 50%;
+	background: radial-gradient(ellipse at center, rgba(64, 150, 255, 0.16) 0%, transparent 70%);
+	filter: blur(5px);
+	pointer-events: none;
+}
+.nusa-mascot-eyes {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+	z-index: 2;
+}
+.nusa-eye {
+	width: 8.5px;
+	height: 12.5px;
+	border-radius: 50%;
+	background: #ffffff;
+	box-shadow: 0 0 7px 2px rgba(120, 195, 255, 0.75);
+}
+
+/* 2. Synced Real Lyrics (lrclib.net integration) */
+.nusa-lyrics-wrapper {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 8px 18px 12px 18px;
+	/* Transparent: the parent notch paints the theme-opacity surface so the
+     lyrics view matches the rest of the island instead of solid black. */
+	background: transparent;
+	overflow: hidden;
+	border-radius: inherit;
+}
+
+.nusa-lyrics-left {
+	position: relative;
+	z-index: 2;
+	width: 155px;
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	flex-shrink: 0;
+}
+
+.nusa-track-title {
+	font-size: 13.5px;
+	font-weight: 700;
+	color: #ffffff;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	letter-spacing: -0.2px;
+}
+
+.nusa-track-artist {
+	font-size: 11px;
+	color: rgba(255, 255, 255, 0.6);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.nusa-lyrics-time-row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 9.5px;
+	color: rgba(255, 255, 255, 0.55);
+	margin-top: 4px;
+	font-variant-numeric: tabular-nums;
+}
+
+.nusa-mini-bar {
+	flex: 1;
+	height: 3px;
+	background: rgba(255, 255, 255, 0.18);
+	border-radius: 2px;
+	overflow: hidden;
+}
+
+.nusa-mini-fill {
+	height: 100%;
+	background: #3b82f6;
+	border-radius: 2px;
+	transition: width 0.3s ease;
+}
+
+.nusa-lyrics-btn-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-top: 6px;
+	width: 100%;
+}
+
+.nusa-back-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	width: fit-content;
+	padding: 3px 8px;
+	border-radius: 10px;
+	background: rgba(255, 255, 255, 0.12);
+	border: 1px solid rgba(255, 255, 255, 0.1);
+	color: #ffffff;
+	font-size: 10.5px;
+	cursor: pointer;
+	transition:
+		background-color,
+		border-color,
+		box-shadow,
+		color,
+		opacity,
+		transform 0.18s ease;
+}
+
+.nusa-back-btn:hover {
+	background: rgba(255, 255, 255, 0.22);
+	transform: translateY(-1px);
+}
+
+.nusa-sync-pills {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	background: rgba(255, 255, 255, 0.08);
+	border: 1px solid rgba(255, 255, 255, 0.12);
+	border-radius: 10px;
+	padding: 1px 4px;
+	height: 20px;
+	box-sizing: border-box;
+}
+
+.nusa-sync-pill {
+	width: 14px;
+	height: 14px;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	border: none;
+	background: rgba(255, 255, 255, 0.14);
+	color: #ffffff;
+	font-size: 10.5px;
+	font-weight: 700;
+	cursor: pointer;
+	line-height: 1;
+	padding: 0;
+	transition: background 0.15s;
+}
+
+.nusa-sync-pill:hover {
+	background: rgba(255, 255, 255, 0.35);
+}
+
+.nusa-sync-val {
+	font-size: 9px;
+	font-weight: 600;
+	color: rgba(255, 255, 255, 0.75);
+	font-variant-numeric: tabular-nums;
+	min-width: 25px;
+	text-align: center;
+}
+
+.nusa-lyrics-action-section {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin-top: 5px;
+	width: 100%;
+}
+
+.nusa-lyrics-action-label {
+	font-size: 8.5px;
+	color: rgba(255, 255, 255, 0.4);
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+	font-weight: 600;
+}
+
+.nusa-lyrics-save-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	padding: 4px 10px;
+	border-radius: 9999px;
+	background: rgba(255, 255, 255, 0.1);
+	border: 1px solid rgba(255, 255, 255, 0.12);
+	color: #ffffff;
+	font-size: 11px;
+	font-weight: 600;
+	cursor: pointer;
+	transition:
+		background-color,
+		border-color,
+		box-shadow,
+		color,
+		opacity,
+		transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nusa-lyrics-save-btn:hover {
+	background: rgba(255, 255, 255, 0.2);
+	border-color: rgba(255, 255, 255, 0.3);
+}
+
+.nusa-lyrics-save-btn.saved {
+	background: rgba(16, 185, 129, 0.22);
+	border-color: #10b981;
+	color: #34d399;
+}
+
+.nusa-lyrics-divider {
+	width: 1px;
+	height: 80px;
+	background: rgba(255, 255, 255, 0.12);
+	position: relative;
+	z-index: 2;
+	margin: 0 12px;
+	flex-shrink: 0;
+}
+
+.nusa-lyrics-right {
+	position: relative;
+	z-index: 2;
+	flex: 1;
+	height: 120px;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+
+.nusa-lyrics-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	height: 100%;
+	font-size: 11.5px;
+	color: rgba(255, 255, 255, 0.6);
+	text-align: center;
+	padding: 0 8px;
+}
+
+.nusa-spinner {
+	width: 18px;
+	height: 18px;
+	border: 2px solid rgba(255, 255, 255, 0.15);
+	border-top-color: #38bdf8;
+	border-radius: 50%;
+	animation: nusa-spin 0.8s linear infinite;
+}
+
+@keyframes nusa-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* Nusa 3-Lines Smooth Rolling Lyrics Viewport */
+.nusa-roller-viewport {
+	position: relative;
+	width: 100%;
+	height: 120px;
+	overflow: hidden;
+	-webkit-mask-image: linear-gradient(
+		to bottom,
+		transparent 0%,
+		black 15%,
+		black 85%,
+		transparent 100%
+	);
+	mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%);
+}
+
+.nusa-roller-track {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+	will-change: transform;
+}
+
+.nusa-roller-item {
+	height: 40px;
+	min-height: 40px;
+	max-height: 40px;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	padding: 0 10px;
+	border-radius: 8px;
+	color: color-mix(in srgb, var(--yuki-lyrics-text, #ffffff) 40%, transparent);
+	font-weight: 500;
+	transition:
+		color 0.18s ease,
+		font-size 0.18s ease,
+		font-weight 0.18s ease,
+		background 0.18s ease,
+		border-color 0.18s ease;
+	user-select: none;
+	cursor: default;
+	pointer-events: none;
+	border: 1px solid transparent;
+}
+
+.nusa-roller-item.active {
+	color: var(--yuki-lyrics-text, #ffffff);
+	font-weight: 800;
+	background: rgba(255, 255, 255, 0.08);
+	border: 1px solid rgba(255, 255, 255, 0.14);
+	text-shadow: 0 0 16px color-mix(in srgb, var(--yuki-lyrics-text, #ffffff) 55%, transparent);
+	box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+	cursor: default;
+}
+
+.nusa-roller-text {
+	width: 100%;
+	line-height: 1.25;
+	word-break: break-word;
+	white-space: normal;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.nusa-intro-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 13px;
+	font-weight: 600;
+	color: #38bdf8;
+	letter-spacing: 0.3px;
+}
+
+.nusa-intro-pulse {
+	display: inline-block;
+	font-size: 15px;
+	animation: nusa-pulse-glow 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes nusa-pulse-glow {
+	0% {
+		transform: scale(0.9);
+		opacity: 0.6;
+		filter: drop-shadow(0 0 2px #38bdf8);
+	}
+	100% {
+		transform: scale(1.15);
+		opacity: 1;
+		filter: drop-shadow(0 0 8px #38bdf8);
+	}
+}
+
+/* 3. Water Reminder Panel */
+.nusa-water-container {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	box-sizing: border-box;
+	padding: 10px 18px 12px 18px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	background: transparent;
+	color: var(--yuki-notch-text-color, var(--yuki-text, currentColor));
+}
+
+.nusa-water-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.nusa-water-title {
+	font-size: 13.5px;
+	font-weight: 700;
+	color: var(--yuki-notch-text-color, var(--yuki-text, currentColor));
+	letter-spacing: -0.2px;
+}
+
+.nusa-water-toggle {
+	width: 30px;
+	height: 17px;
+	border-radius: 9px;
+	background: var(--yuki-border, rgba(255, 255, 255, 0.2));
+	padding: 2px;
+	cursor: pointer;
+	transition: background 0.25s ease;
+	box-sizing: border-box;
+}
+
+.nusa-water-toggle.active {
+	background: #2563eb;
+}
+
+.nusa-toggle-knob {
+	width: 13px;
+	height: 13px;
+	border-radius: 50%;
+	background: #ffffff;
+	transition: transform 0.25s cubic-bezier(0.34, 1.32, 0.5, 1);
+}
+
+.nusa-water-toggle.active .nusa-toggle-knob {
+	transform: translateX(13px);
+}
+
+.nusa-water-body {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-top: 2px;
+}
+
+.nusa-water-stats {
+	width: 165px;
+}
+
+.nusa-water-numbers {
+	font-size: 24px;
+	font-weight: 800;
+	color: var(--yuki-notch-text-color, var(--yuki-text, currentColor));
+	line-height: 1;
+}
+
+.nusa-water-target {
+	font-size: 11.5px;
+	font-weight: 600;
+	color: var(--yuki-notch-text-color, var(--yuki-text-muted, currentColor));
+	opacity: 0.65;
+	margin-left: 4px;
+}
+
+.nusa-water-status-text {
+	font-size: 10.5px;
+	color: var(--yuki-notch-text-color, var(--yuki-text-muted, currentColor));
+	opacity: 0.75;
+	margin-top: 4px;
+}
+
+.nusa-water-progress-track {
+	height: 4px;
+	border-radius: 2px;
+	background: var(--water-track-color, rgba(255, 255, 255, 0.15));
+	margin-top: 6px;
+	overflow: hidden;
+}
+
+.nusa-water-progress-fill {
+	height: 100%;
+	border-radius: 2px;
+	background: linear-gradient(90deg, #38bdf8, #2563eb);
+	transition: width 0.6s cubic-bezier(0.34, 1.32, 0.5, 1);
+}
+
+.nusa-water-btn-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+.nusa-drink-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 24px;
+	padding: 0 10px;
+	border-radius: 12px;
+	background: #1d4ed8;
+	border: none;
+	color: #ffffff;
+	font-size: 11px;
+	font-weight: 600;
+	cursor: pointer;
+	transition:
+		transform 0.18s,
+		background 0.18s;
+}
+
+.nusa-drink-btn:hover {
+	background: #2563eb;
+	transform: scale(1.04);
+}
+
+.nusa-water-select {
+	background: var(--yuki-group-bg, rgba(255, 255, 255, 0.12));
+	border: 1px solid var(--yuki-border, rgba(255, 255, 255, 0.2));
+	border-radius: 8px;
+	color: var(--yuki-text, #ffffff);
+	font-size: 10.5px;
+	padding: 2px 6px;
+	outline: none;
+	cursor: pointer;
+	appearance: none;
+	-webkit-appearance: none;
+}
+
+.nusa-water-select option {
+	background: #18181b;
+	color: #ffffff;
+}
+
+.nusa-water-chart-wrap {
+	position: relative;
+	width: 88px;
+	height: 88px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+
+.nusa-water-chart-inner {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	pointer-events: none;
+}
+
+.nusa-chart-percent {
+	font-size: 17px;
+	font-weight: 800;
+	line-height: 1.1;
+	letter-spacing: -0.5px;
+	color: var(--yuki-notch-text-color, var(--yuki-text, currentColor));
+}
+
+.nusa-chart-liters {
+	font-size: 9.5px;
+	font-weight: 600;
+	color: var(--yuki-notch-text-color, var(--yuki-text-muted, currentColor));
+	opacity: 0.75;
+	margin-top: 1px;
+}
+
+.nusa-water-actions-wrap {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding-left: 14px;
+}
+
+.nusa-water-status-line {
+	font-size: 11.5px;
+	color: var(--yuki-notch-text-color, var(--yuki-text-muted, currentColor));
+	opacity: 0.85;
+	line-height: 1.3;
+}
+
+.nusa-drink-main-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	height: 26px;
+	padding: 0 11px;
+	border-radius: 13px;
+	background: linear-gradient(135deg, #0284c7, #2563eb);
+	border: 1px solid rgba(255, 255, 255, 0.2);
+	color: #ffffff;
+	font-size: 11.5px;
+	font-weight: 700;
+	cursor: pointer;
+	box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+	transition:
+		transform 0.15s,
+		box-shadow 0.15s;
+}
+
+.nusa-drink-main-btn:hover {
+	transform: translateY(-1px) scale(1.02);
+	box-shadow: 0 4px 12px rgba(37, 99, 235, 0.5);
+}
+
+.nusa-drink-sub-btn {
+	height: 24px;
+	padding: 0 8px;
+	border-radius: 12px;
+	background: var(--yuki-group-bg, rgba(255, 255, 255, 0.1));
+	border: 1px solid var(--yuki-border, rgba(255, 255, 255, 0.15));
+	color: var(--yuki-text, rgba(255, 255, 255, 0.9));
+	font-size: 10.5px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background 0.15s;
+}
+
+.nusa-drink-sub-btn:hover:not(:disabled) {
+	filter: brightness(1.15);
+}
+
+.nusa-drink-sub-btn:disabled {
+	opacity: 0.35;
+	cursor: not-allowed;
+}
+
+.nusa-drink-sub-btn.undo {
+	color: #f87171;
+}
+
+.nusa-water-custom-input {
+	width: 48px;
+	height: 22px;
+	background: rgba(255, 255, 255, 0.1);
+	border: 1px solid rgba(255, 255, 255, 0.2);
+	border-radius: 6px;
+	color: #ffffff;
+	font-size: 10px;
+	text-align: center;
+	outline: none;
+}
+
+.nusa-water-custom-input::placeholder {
+	color: rgba(255, 255, 255, 0.4);
+}
+
+.nusa-water-close-btn {
+	height: 22px;
+	padding: 0 8px;
+	border-radius: 11px;
+	background: rgba(255, 255, 255, 0.12);
+	border: none;
+	color: rgba(255, 255, 255, 0.7);
+	font-size: 10.5px;
+	cursor: pointer;
+}
+
+.nusa-water-close-btn:hover {
+	background: rgba(255, 255, 255, 0.2);
+}
+
+.nusa-mini-water-widget {
+	transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.nusa-mini-water-widget:hover {
+	transform: scale(1.15);
+}
+
+.nusa-water-chart {
+	position: relative;
+	width: 140px;
+	height: 60px;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+}
+
+.nusa-chart-grid-line {
+	position: absolute;
+	left: 0;
+	right: 0;
+	border-top: 1px dotted rgba(255, 255, 255, 0.18);
+}
+
+.nusa-chart-bars {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	height: 48px;
+	padding: 0 4px;
+}
+
+.nusa-bar-col {
+	width: 8px;
+	height: 48px;
+	border-radius: 4px;
+	background: rgba(255, 255, 255, 0.08);
+	display: flex;
+	align-items: flex-end;
+}
+
+.nusa-bar-fill {
+	width: 100%;
+	border-radius: 4px;
+	background: linear-gradient(180deg, #38bdf8 0%, #1d4ed8 100%);
+	transition: height 0.6s cubic-bezier(0.34, 1.32, 0.5, 1);
+}
+
+.nusa-chart-labels {
+	display: flex;
+	justify-content: space-between;
+	font-size: 9px;
+	color: rgba(255, 255, 255, 0.5);
+	margin-top: 3px;
+	padding: 0 4px;
+}
+
+/* 4. Todo Checklist Panel (Adaptive Yuki Layout) */
+.nusa-todo-container {
+	position: relative;
+	width: 100%;
+	box-sizing: border-box;
+	padding: 4px 16px 14px 16px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	background: transparent;
+	color: var(--yuki-text, #ffffff);
+}
+
+.nusa-panel-container:has(.nusa-todo-container) {
+	padding-top: 2px;
+}
+
+.nusa-panel-container:has(.nusa-todo-container) .nusa-todo-container {
+	padding: 6px 22px;
+	align-items: stretch;
+}
+
+.nusa-panel-container:has(.nusa-todo-container) .nusa-todo-header-title,
+.nusa-panel-container:has(.nusa-todo-container) .nusa-todo-counter-row,
+.nusa-panel-container:has(.nusa-todo-container) .nusa-todo-actions {
+	justify-content: flex-start;
+	text-align: left;
+}
+
+.nusa-panel-container:has(.nusa-todo-container) .nusa-todo-big-counter { font-size: 26px; }
+.nusa-panel-container:has(.nusa-todo-container) .nusa-todo-list { min-height: 0; overflow-y: auto; }
+
+.nusa-todo-container.is-adding {
+	padding-bottom: 10px;
+}
+
+.nusa-todo-header-title {
+	font-size: 13.5px;
+	font-weight: 700;
+	color: var(--yuki-text, #ffffff);
+	margin-bottom: 6px;
+	text-align: center;
+	letter-spacing: -0.2px;
+}
+
+.nusa-todo-accent {
+	color: var(--yuki-accent, #22c55e);
+}
+
+.nusa-todo-counter-row {
+	display: flex;
+	align-items: baseline;
+	justify-content: center;
+	gap: 12px;
+	margin-bottom: 10px;
+}
+
+.nusa-todo-counter-box {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.nusa-todo-big-counter {
+	font-size: 30px;
+	font-weight: 800;
+	color: var(--yuki-text, #ffffff);
+	line-height: 1;
+	letter-spacing: -0.5px;
+}
+
+.nusa-todo-counter-underline {
+	width: 100%;
+	height: 3px;
+	background: var(--yuki-accent, #22c55e);
+	border-radius: 2px;
+	margin-top: 3px;
+}
+
+.nusa-todo-subtext {
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--yuki-text-muted, rgba(255, 255, 255, 0.65));
+	letter-spacing: -0.2px;
+}
+
+.nusa-todo-actions {
+	display: flex;
+	gap: 8px;
+	justify-content: center;
+	margin-bottom: 12px;
+}
+
+.nusa-todo-btn-add {
+	height: 25px;
+	padding: 0 16px;
+	border-radius: 13px;
+	background: var(--yuki-accent, #22c55e);
+	border: none;
+	color: #ffffff;
+	font-size: 11.5px;
+	font-weight: 700;
+	cursor: pointer;
+	transition:
+		background-color,
+		border-color,
+		box-shadow,
+		color,
+		filter,
+		opacity,
+		transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.nusa-todo-btn-add:hover {
+	filter: brightness(1.1);
+	transform: translateY(-0.5px);
+}
+
+.nusa-todo-btn-clear {
+	height: 25px;
+	padding: 0 14px;
+	border-radius: 13px;
+	background: var(--todo-btn-clear-bg, rgba(255, 255, 255, 0.12));
+	border: 1px solid var(--todo-btn-clear-border, rgba(255, 255, 255, 0.15));
+	color: var(--todo-btn-clear-text, var(--yuki-text, #ffffff));
+	font-size: 11.5px;
+	font-weight: 600;
+	cursor: pointer;
+	transition:
+		background-color,
+		border-color,
+		box-shadow,
+		color,
+		filter,
+		opacity,
+		transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.nusa-todo-btn-clear:hover {
+	filter: brightness(1.15);
+	transform: translateY(-0.5px);
+}
+
+.nusa-todo-list {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	max-height: 280px;
+	overflow-y: auto;
+	padding: 2px 4px 2px 4px;
+	box-sizing: border-box;
+}
+
+.nusa-todo-list::-webkit-scrollbar {
+	width: 4px;
+}
+
+.nusa-todo-list::-webkit-scrollbar-thumb {
+	background: var(--yuki-accent-soft, rgba(34, 197, 94, 0.3));
+	border-radius: 4px;
+}
+
+.nusa-todo-item {
+	width: 100%;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 8px 14px;
+	border-radius: 19px;
+	background: var(--todo-item-bg, rgba(255, 255, 255, 0.08));
+	border: 1.5px solid var(--todo-item-border, rgba(255, 255, 255, 0.14));
+	cursor: pointer;
+	transition:
+		background-color,
+		border-color,
+		box-shadow,
+		color,
+		opacity,
+		transform 0.18s ease;
+	user-select: none;
+}
+
+.nusa-todo-item:hover {
+	background: var(--todo-item-hover, rgba(255, 255, 255, 0.14));
+	border-color: var(--yuki-accent, #22c55e);
+	transform: translateY(-0.5px);
+}
+
+.nusa-todo-item.done {
+	opacity: 0.6;
+	border-color: var(--yuki-border, rgba(255, 255, 255, 0.1));
+	background: var(--yuki-group-bg, rgba(255, 255, 255, 0.04));
+}
+
+.nusa-todo-chk {
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	border: 1.8px solid var(--yuki-accent, #22c55e);
+	display: grid;
+	place-items: center;
+	flex-shrink: 0;
+	background: transparent;
+	transition: all 0.18s ease;
+}
+
+.nusa-todo-chk.checked {
+	background: var(--yuki-accent-soft, rgba(34, 197, 94, 0.25));
+	border-color: var(--yuki-accent, #22c55e);
+}
+
+.nusa-todo-text {
+	font-size: 12.5px;
+	font-weight: 500;
+	color: var(--yuki-text, #ffffff);
+	flex: 1;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	letter-spacing: -0.1px;
+}
+
+.nusa-todo-item.done .nusa-todo-text {
+	text-decoration: line-through;
+	color: var(--yuki-text-muted, rgba(255, 255, 255, 0.48));
+}
+
+.nusa-todo-delete-btn {
+	background: transparent;
+	border: none;
+	color: var(--yuki-text-muted, rgba(255, 255, 255, 0.35));
+	cursor: pointer;
+	padding: 3px;
+	border-radius: 4px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	opacity: 0;
+	transition:
+		background-color,
+		border-color,
+		box-shadow,
+		color,
+		opacity,
+		transform 0.15s ease;
+}
+
+.nusa-todo-item:hover .nusa-todo-delete-btn {
+	opacity: 1;
+}
+
+.nusa-todo-delete-btn:hover {
+	color: #ef4444;
+	background: rgba(239, 68, 68, 0.15);
+}
+
+/* Add Mode Form */
+.nusa-todo-add-form {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+}
+
+.nusa-todo-input {
+	width: 100%;
+	box-sizing: border-box;
+	height: 40px;
+	border-radius: 20px;
+	background: var(--todo-item-bg, rgba(255, 255, 255, 0.08));
+	border: 1.5px solid var(--todo-item-border, rgba(255, 255, 255, 0.15));
+	padding: 0 16px;
+	color: var(--yuki-text, #ffffff);
+	font-size: 13px;
+	outline: none;
+	transition:
+		background-color,
+		border-color,
+		box-shadow,
+		color,
+		opacity,
+		transform 0.18s ease;
+}
+
+.nusa-todo-input:focus {
+	border-color: var(--yuki-accent, #22c55e);
+	box-shadow: 0 0 0 3px var(--yuki-accent-soft, rgba(34, 197, 94, 0.22));
+}
+
+.nusa-todo-input::placeholder {
+	color: var(--yuki-text-muted, rgba(255, 255, 255, 0.35));
+}
+
+/* 5. Shelf Canvas */
+.nusa-shelf-canvas {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	border-radius: inherit;
+	z-index: 1;
+}
+
+/* ===== 6. Water Reminder Panel (Pixel-Perfect to Reference Design) ===== */
+.nusa-water-container.yuki-hydration {
+	padding: 12px 18px;
+	overflow-y: auto;
+}
+
+.yuki-hydration .nusa-water-header { margin-bottom: 10px; gap: 8px; }
+.yuki-hydration .nusa-water-title { display: grid; gap: 2px; }
+.yuki-hydration .nusa-water-title small { opacity: 0.68; font-size: 11px; font-weight: 500; }
+.yuki-hydration .nusa-water-toggle { padding: 0; }
+.yuki-hydration .nusa-water-body { gap: 16px; align-items: center; }
+
+.yuki-hydration-vessel {
+	position: relative;
+	flex: 0 0 112px;
+	height: 132px;
+	padding: 5px;
+	border: 1px solid #24566a;
+	border-radius: 16px;
+	background: #10181b;
+	box-sizing: border-box;
+}
+
+.yuki-hydration-vessel-inner {
+	position: relative;
+	height: 100%;
+	overflow: hidden;
+	border-radius: 11px;
+}
+
+.yuki-hydration-liquid {
+	position: absolute;
+	inset: auto 0 0;
+	border-radius: 7px 7px 0 0;
+	background: linear-gradient(#008ac8, #37b8e1);
+	transition: height 0.35s ease;
+}
+
+.yuki-hydration-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 7px; }
+.yuki-hydration-total strong { font-size: 24px; font-variant-numeric: tabular-nums; }
+.yuki-hydration-total span { opacity: 0.68; font-size: 11px; }
+.yuki-hydration .nusa-water-status-line { font-size: 12px; }
+.yuki-hydration .nusa-drink-main-btn,
+.yuki-hydration .nusa-drink-sub-btn { min-height: 34px; padding-inline: 10px; font-size: 11px; }
+.yuki-hydration .nusa-water-custom-input { min-width: 48px; }
+
+.nusa-water-container {
+	width: 100%;
+	height: 100%;
+	box-sizing: border-box;
+	padding: 12px 24px 18px 24px;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-start;
+	user-select: none;
+}
+
+.nusa-water-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	margin-bottom: 14px;
+}
+
+.nusa-water-title {
+	font-size: 15px;
+	font-weight: 700;
+	color: #ffffff;
+	letter-spacing: -0.2px;
+}
+
+/* Interval Dropdown Pill */
+.nusa-water-select {
+	appearance: none;
+	-webkit-appearance: none;
+	background: rgba(255, 255, 255, 0.08)
+		url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.6)' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e")
+		no-repeat right 10px center;
+	background-size: 11px;
+	padding: 4px 26px 4px 14px;
+	border: 1px solid rgba(255, 255, 255, 0.12);
+	border-radius: 9999px;
+	color: #e2e8f0;
+	font-size: 12px;
+	font-weight: 500;
+	cursor: pointer;
+	outline: none;
+	transition:
+		background-color,
+		border-color,
+		box-shadow,
+		color,
+		opacity,
+		transform 0.15s ease;
+}
+
+.nusa-water-select:hover {
+	background-color: rgba(255, 255, 255, 0.12);
+	border-color: rgba(255, 255, 255, 0.2);
+}
+
+.nusa-water-select option {
+	background: #181b21;
+	color: #ffffff;
+}
+
+/* iOS Toggle Pill */
+.nusa-water-toggle {
+	width: 40px;
+	height: 22px;
+	border-radius: 9999px;
+	background: rgba(255, 255, 255, 0.18);
+	position: relative;
+	cursor: pointer;
+	transition: background-color 0.25s ease;
+	flex-shrink: 0;
+}
+
+.nusa-water-toggle.active {
+	background: #2563eb;
+}
+
+.nusa-toggle-knob {
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: #ffffff;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+	transition: transform 0.25s cubic-bezier(0.2, 0.85, 0.32, 1.2);
+}
+
+.nusa-water-toggle.active .nusa-toggle-knob {
+	transform: translateX(18px);
+}
+
+/* Body: Donut Chart on Left, Info & Actions on Right */
+.nusa-water-body {
+	display: flex;
+	align-items: center;
+	gap: 22px;
+	width: 100%;
+}
+
+.nusa-water-chart-wrap {
+	position: relative;
+	width: 92px;
+	height: 92px;
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.nusa-water-chart-inner {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	pointer-events: none;
+}
+
+.nusa-chart-percent {
+	font-size: 20px;
+	font-weight: 800;
+	color: #ffffff;
+	line-height: 1;
+	letter-spacing: -0.5px;
+}
+
+.nusa-chart-liters {
+	font-size: 11px;
+	font-weight: 500;
+	color: rgba(255, 255, 255, 0.65);
+	margin-top: 3px;
+	letter-spacing: -0.1px;
+}
+
+.nusa-water-actions-wrap {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+}
+
+.nusa-water-status-line {
+	font-size: 14px;
+	font-weight: 500;
+	color: rgba(255, 255, 255, 0.9);
+	margin-bottom: 2px;
+	letter-spacing: -0.1px;
+}
+
+/* Drink Buttons */
+.nusa-drink-main-btn {
+	background: #2563eb;
+	border: none;
+	border-radius: 9999px;
+	height: 33px;
+	padding: 0 16px;
+	color: #ffffff;
+	font-size: 13px;
+	font-weight: 600;
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	cursor: pointer;
+	transition:
+		background-color,
+		border-color,
+		box-shadow,
+		color,
+		filter,
+		opacity,
+		transform 0.15s ease;
+	box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+}
+
+.nusa-drink-main-btn:hover {
+	filter: brightness(1.12);
+	transform: scale(1.02);
+}
+
+.nusa-drink-main-btn:active {
+	transform: scale(0.97);
+}
+
+.nusa-drink-sub-btn {
+	background: rgba(255, 255, 255, 0.08);
+	border: 1px solid rgba(255, 255, 255, 0.12);
+	border-radius: 9999px;
+	height: 33px;
+	padding: 0 14px;
+	color: #ffffff;
+	font-size: 12.5px;
+	font-weight: 500;
+	display: inline-flex;
+	align-items: center;
+	cursor: pointer;
+	transition:
+		background-color,
+		border-color,
+		box-shadow,
+		color,
+		filter,
+		opacity,
+		transform 0.15s ease;
+}
+
+.nusa-drink-sub-btn:hover {
+	background: rgba(255, 255, 255, 0.14);
+	transform: scale(1.02);
+}
+
+.nusa-drink-sub-btn:active {
+	transform: scale(0.97);
+}
+
+/* Action Row 2 */
+.nusa-water-action-row-2 {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	margin-top: 10px;
+}
+
+.nusa-water-custom-input {
+	width: 66px;
+	height: 29px;
+	box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.07);
+	border: 1px solid rgba(255, 255, 255, 0.12);
+	border-radius: 6px;
+	padding: 0 8px;
+	color: #ffffff;
+	font-size: 12px;
+	font-weight: 500;
+	outline: none;
+	transition:
+		border-color 0.15s ease,
+		box-shadow 0.15s ease;
+}
+
+.nusa-water-custom-input:focus {
+	border-color: #38bdf8;
+	box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+}
+
+.nusa-water-custom-input::placeholder {
+	color: rgba(255, 255, 255, 0.4);
+}
+
+.nusa-water-utility-group {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.nusa-drink-utility-btn {
+	background: rgba(255, 255, 255, 0.08);
+	border: 1px solid rgba(255, 255, 255, 0.12);
+	border-radius: 9999px;
+	height: 28px;
+	padding: 0 14px;
+	color: rgba(255, 255, 255, 0.85);
+	font-size: 12px;
+	font-weight: 500;
+	display: inline-flex;
+	align-items: center;
+	cursor: pointer;
+	transition:
+		background-color,
+		border-color,
+		box-shadow,
+		color,
+		opacity,
+		transform 0.15s ease;
+}
+
+.nusa-drink-utility-btn:hover {
+	background: rgba(255, 255, 255, 0.15);
+	color: #ffffff;
+	transform: scale(1.02);
+}
+
+.nusa-drink-utility-btn:active {
+	transform: scale(0.97);
+}
+
+/* Light Mode Overrides */
+.light-mode .nusa-water-title {
+	color: #0f172a;
+}
+
+.light-mode .nusa-water-select {
+	background-color: rgba(0, 0, 0, 0.06);
+	border-color: rgba(0, 0, 0, 0.1);
+	color: #1e293b;
+}
+
+.light-mode .nusa-water-select option {
+	background: #ffffff;
+	color: #0f172a;
+}
+
+.light-mode .nusa-water-toggle {
+	background: rgba(0, 0, 0, 0.15);
+}
+
+.light-mode .nusa-water-toggle.active {
+	background: #2563eb;
+}
+
+.light-mode .nusa-chart-percent {
+	color: #0f172a;
+}
+
+.light-mode .nusa-chart-liters {
+	color: #64748b;
+}
+
+.light-mode .nusa-water-status-line {
+	color: #1e293b;
+}
+
+.light-mode .nusa-drink-sub-btn {
+	background: rgba(0, 0, 0, 0.06);
+	border-color: rgba(0, 0, 0, 0.1);
+	color: #1e293b;
+}
+
+.light-mode .nusa-water-custom-input {
+	background: rgba(0, 0, 0, 0.06);
+	border-color: rgba(0, 0, 0, 0.12);
+	color: #0f172a;
+}
+
+.light-mode .nusa-water-custom-input::placeholder {
+	color: rgba(0, 0, 0, 0.4);
+}
+
+.light-mode .nusa-drink-utility-btn {
+	background: rgba(0, 0, 0, 0.06);
+	border-color: rgba(0, 0, 0, 0.1);
+	color: #334155;
+}
+
+/* ==========================================================================
+   STUDENT TASK & DEADLINE TRACKER STYLES (TaskTracker)
+   ========================================================================== */
+.task-tracker-root {
+	width: 100%;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	padding: 10px 14px;
+	box-sizing: border-box;
+	color: var(--yuki-notch-text-color, var(--yuki-text, #f8fafc));
+	overflow: hidden;
+	user-select: none;
+}
+
+.task-tracker-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 8px;
+	padding-bottom: 6px;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.header-left {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.tt-back-btn {
+	background: rgba(255, 255, 255, 0.08);
+	border: 1px solid rgba(255, 255, 255, 0.12);
+	color: var(--yuki-notch-text-color, var(--yuki-text, currentColor));
+	border-radius: 8px;
+	width: 26px;
+	height: 26px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition:
+		background-color,
+		border-color,
+		box-shadow,
+		color,
+		opacity,
+		transform 0.15s ease;
+}
+
+.tt-back-btn:hover {
+	background: rgba(255, 255, 255, 0.16);
+	border-color: rgba(0, 229, 255, 0.4);
+}
+
+.tt-header-title {
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--yuki-notch-text-color, var(--yuki-text, currentColor));
+}
+
+.tt-header-badge {
+	font-size: 10px;
+	font-weight: 700;
+	padding: 2px 7px;
+	border-radius: 10px;
+	background: rgba(0, 229, 255, 0.16);
+	color: #00e5ff;
+	border: 1px solid rgba(0, 229, 255, 0.3);
+}
+
+.tt-add-btn,
+.tt-cancel-btn {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 11px;
+	font-weight: 600;
+	padding: 4px 10px;
+	border-radius: 8px;
+	cursor: pointer;
+	transition: all 0.15s ease;
+}
+
+.tt-add-btn {
+	background: rgba(0, 229, 255, 0.2);
+	color: #00e5ff;
+	border: 1px solid rgba(0, 229, 255, 0.4);
+}
+
+.tt-add-btn:hover {
+	background: rgba(0, 229, 255, 0.32);
+}
+
+.tt-cancel-btn {
+	background: rgba(255, 255, 255, 0.08);
+	color: var(--yuki-notch-text-color, var(--yuki-text-muted, currentColor));
+	border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.tt-filters-row {
+	display: flex;
+	gap: 6px;
+	margin-bottom: 8px;
+}
+
+.tt-filter-pill {
+	flex: 1;
+	background: rgba(255, 255, 255, 0.05);
+	border: 1px solid rgba(255, 255, 255, 0.08);
+	color: var(--yuki-notch-text-color, var(--yuki-text, currentColor));
+	opacity: 0.75;
+	padding: 4px 6px;
+	border-radius: 8px;
+	font-size: 10.5px;
+	font-weight: 600;
+	cursor: pointer;
+	transition:
+		background-color,
+		border-color,
+		box-shadow,
+		color,
+		opacity,
+		transform 0.15s ease;
+	text-align: center;
+}
+
+.tt-filter-pill.active {
+	background: rgba(0, 229, 255, 0.18);
+	border-color: rgba(0, 229, 255, 0.4);
+	color: var(--yuki-notch-text-color, var(--yuki-text, currentColor));
+	opacity: 1;
+}
+
+.tt-task-list {
+	flex: 1;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding-right: 2px;
+}
+
+.tt-empty-state {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 24px 0;
+	color: var(--yuki-notch-text-color, var(--yuki-text-muted, currentColor));
+	opacity: 0.6;
+	font-size: 11.5px;
+}
+
+/* Lucide icons inherit stroke from currentColor, so a colour class here works. */
+.tt-empty-icon {
+	color: #22c55e;
+}
+
+.tt-task-card {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	background: rgba(255, 255, 255, 0.04);
+	border: 1px solid rgba(255, 255, 255, 0.08);
+	padding: 7px 10px;
+	border-radius: 10px;
+	transition:
+		background-color,
+		border-color,
+		box-shadow,
+		color,
+		opacity,
+		transform 0.18s ease;
+}
+
+.tt-task-card:hover {
+	background: rgba(255, 255, 255, 0.07);
+	border-color: rgba(255, 255, 255, 0.15);
+}
+
+.tt-task-card.urgency-urgent {
+	border-left: 3px solid #ef4444;
+}
+
+.tt-task-card.urgency-soon {
+	border-left: 3px solid #f59e0b;
+}
+
+.tt-task-card.urgency-relaxed {
+	border-left: 3px solid #10b981;
+}
+
+.tt-task-card.is-completed {
+	opacity: 0.5;
+}
+
+.tt-task-card.is-completed .tt-task-title {
+	text-decoration: line-through;
+	color: var(--yuki-notch-text-color, var(--yuki-text-muted, currentColor));
+	opacity: 0.5;
+}
+
+.tt-checkbox {
+	width: 17px;
+	height: 17px;
+	border-radius: 5px;
+	border: 1.5px solid rgba(255, 255, 255, 0.3);
+	background: transparent;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	padding: 0;
+	color: #06090e;
+	transition: all 0.15s ease;
+	flex-shrink: 0;
+}
+
+.tt-checkbox.checked {
+	background: #10b981;
+	border-color: #10b981;
+}
+
+.tt-task-body {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.tt-task-topline {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.tt-course-tag {
+	font-size: 9.5px;
+	font-weight: 700;
+	text-transform: uppercase;
+	color: #00e5ff;
+	background: rgba(0, 229, 255, 0.12);
+	padding: 1px 5px;
+	border-radius: 4px;
+}
+
+.tt-due-tag {
+	display: flex;
+	align-items: center;
+	gap: 3px;
+	font-size: 9.5px;
+	color: var(--yuki-notch-text-color, var(--yuki-text-muted, currentColor));
+}
+
+.tt-due-tag.urgent {
+	color: #ef4444;
+	font-weight: 700;
+}
+
+.tt-due-tag.soon {
+	color: #f59e0b;
+}
+
+.tt-due-tag.relaxed {
+	color: #10b981;
+}
+
+.tt-task-title {
+	font-size: 11.5px;
+	font-weight: 500;
+	color: var(--yuki-notch-text-color, var(--yuki-text, currentColor));
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.tt-delete-btn {
+	background: transparent;
+	border: none;
+	color: var(--yuki-notch-text-color, var(--yuki-text-muted, currentColor));
+	opacity: 0.5;
+	cursor: pointer;
+	padding: 4px;
+	border-radius: 4px;
+	transition:
+		background-color,
+		border-color,
+		box-shadow,
+		color,
+		opacity,
+		transform 0.15s ease;
+	flex-shrink: 0;
+}
+
+.tt-delete-btn:hover {
+	color: #ef4444;
+	opacity: 1;
+	background: rgba(239, 68, 68, 0.15);
+}
+
+/* Add Task Form */
+.tt-add-form {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	flex: 1;
+}
+
+.tt-form-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 6px;
+}
+
+.tt-input {
+	background: rgba(255, 255, 255, 0.07);
+	border: 1px solid rgba(255, 255, 255, 0.12);
+	color: var(--yuki-notch-text-color, var(--yuki-text, currentColor));
+	padding: 6px 10px;
+	border-radius: 8px;
+	font-size: 11px;
+	outline: none;
+}
+
+.tt-input:focus {
+	border-color: #00e5ff;
+	background: rgba(255, 255, 255, 0.1);
+}
+
+.tt-input-full {
+	width: 100%;
+	box-sizing: border-box;
+}
+
+/* Task Topline Dot Badges (3 Colors Only) */
+.tt-dot-badge {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	display: inline-block;
+	flex-shrink: 0;
+}
+
+.tt-dot-badge.dot-urgent {
+	background: #ef4444;
+	box-shadow: 0 0 6px rgba(239, 68, 68, 0.7);
+}
+
+.tt-dot-badge.dot-soon {
+	background: #f59e0b;
+	box-shadow: 0 0 6px rgba(245, 158, 11, 0.7);
+}
+
+.tt-dot-badge.dot-relaxed {
+	background: #10b981;
+	box-shadow: 0 0 6px rgba(16, 185, 129, 0.7);
+}
+
+.tt-filter-dot {
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	display: inline-block;
+	margin-right: 4px;
+}
+
+.tt-filter-dot.dot-red {
+	background: #ef4444;
+	box-shadow: 0 0 5px rgba(239, 68, 68, 0.8);
+}
+
+/* Alarm-style Date & Time Picker */
+.tt-alarm-box {
+	background: rgba(0, 229, 255, 0.04);
+	border: 1px solid rgba(0, 229, 255, 0.16);
+	border-radius: 8px;
+	padding: 6px 8px;
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+
+.tt-alarm-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.tt-alarm-title {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 10px;
+	font-weight: 600;
+	color: #00e5ff;
+}
+
+.tt-alarm-preview {
+	font-size: 10px;
+	font-weight: 700;
+	color: var(--yuki-notch-text-color, var(--yuki-text, currentColor));
+	background: rgba(255, 255, 255, 0.09);
+	padding: 1px 6px;
+	border-radius: 4px;
+}
+
+.tt-alarm-inputs-row {
+	display: grid;
+	grid-template-columns: 1.15fr 0.85fr;
+	gap: 6px;
+}
+
+.tt-alarm-input {
+	background: rgba(0, 0, 0, 0.45);
+	border: 1px solid rgba(255, 255, 255, 0.14);
+	border-radius: 6px;
+	color: var(--yuki-notch-text-color, var(--yuki-text, currentColor));
+	font-size: 10.5px;
+	padding: 3px 6px;
+	outline: none;
+	width: 100%;
+	box-sizing: border-box;
+	color-scheme: dark;
+}
+
+.tt-alarm-input:focus {
+	border-color: #00e5ff;
+}
+
+.tt-time-digit {
+	font-weight: 700;
+	color: #00e5ff;
+	letter-spacing: 0.5px;
+}
+
+.tt-alarm-presets-row {
+	display: flex;
+	justify-content: space-between;
+	gap: 6px;
+}
+
+.tt-preset-group {
+	display: flex;
+	gap: 3px;
+}
+
+.tt-preset-pill {
+	background: rgba(255, 255, 255, 0.06);
+	border: 1px solid rgba(255, 255, 255, 0.1);
+	border-radius: 4px;
+	color: var(--yuki-notch-text-color, var(--yuki-text-muted, currentColor));
+	opacity: 0.8;
+	font-size: 9px;
+	padding: 1px 5px;
+	cursor: pointer;
+	transition:
+		background-color,
+		border-color,
+		box-shadow,
+		color,
+		opacity,
+		transform 0.15s ease;
+}
+
+.tt-preset-pill:hover {
+	background: rgba(0, 229, 255, 0.2);
+	border-color: #00e5ff;
+	color: var(--yuki-notch-text-color, var(--yuki-text, currentColor));
+	opacity: 1;
+}
+
+/* 3 Color Urgency Selector - NO TEXT */
+.tt-urgency-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-top: 3px;
+}
+
+.tt-urgency-colors {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.urgency-dot-btn {
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	border: 2px solid transparent;
+	cursor: pointer;
+	padding: 0;
+	outline: none;
+	transition:
+		background-color,
+		border-color,
+		box-shadow,
+		color,
+		opacity,
+		transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.urgency-dot-btn.dot-red {
+	background: #ef4444;
+	box-shadow: 0 0 6px rgba(239, 68, 68, 0.4);
+}
+
+.urgency-dot-btn.dot-yellow {
+	background: #f59e0b;
+	box-shadow: 0 0 6px rgba(245, 158, 11, 0.4);
+}
+
+.urgency-dot-btn.dot-green {
+	background: #10b981;
+	box-shadow: 0 0 6px rgba(16, 185, 129, 0.4);
+}
+
+.urgency-dot-btn.selected {
+	transform: scale(1.3);
+	border-color: var(--yuki-notch-text-color, var(--yuki-text, #ffffff));
+	box-shadow:
+		0 0 12px currentColor,
+		0 0 2px var(--yuki-notch-text-color, var(--yuki-text, #ffffff));
+}
+
+.tt-submit-btn {
+	background: #00e5ff;
+	color: #06090e;
+	border: none;
+	padding: 5px 14px;
+	border-radius: 6px;
+	font-size: 11px;
+	font-weight: 700;
+	cursor: pointer;
+	transition:
+		background-color,
+		border-color,
+		box-shadow,
+		color,
+		opacity,
+		transform 0.15s ease;
+}
+
+.tt-submit-btn:hover {
+	background: #33ebff;
+	box-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+}

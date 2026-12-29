@@ -1,0 +1,149 @@
+[
+	{
+		"name": "Makassar",
+		"province": "Sulawesi Selatan",
+		"timezone": "WITA",
+		"lat": -5.1477,
+		"lng": 119.4327
+	},
+	{
+		"name": "Jakarta Pusat",
+		"province": "DKI Jakarta",
+		"timezone": "WIB",
+		"lat": -6.2088,
+		"lng": 106.8456
+	},
+	{
+		"name": "Surabaya",
+		"province": "Jawa Timur",
+		"timezone": "WIB",
+		"lat": -7.2575,
+		"lng": 112.7521
+	},
+	{
+		"name": "Bandung",
+		"province": "Jawa Barat",
+		"timezone": "WIB",
+		"lat": -6.9175,
+		"lng": 107.6191
+	},
+	{
+		"name": "Medan",
+		"province": "Sumatera Utara",
+		"timezone": "WIB",
+		"lat": 3.5952,
+		"lng": 98.6722
+	},
+	{
+		"name": "Semarang",
+		"province": "Jawa Tengah",
+		"timezone": "WIB",
+		"lat": -6.9667,
+		"lng": 110.4167
+	},
+	{
+		"name": "Yogyakarta",
+		"province": "DI Yogyakarta",
+		"timezone": "WIB",
+		"lat": -7.7956,
+		"lng": 110.3695
+	},
+	{
+		"name": "Palembang",
+		"province": "Sumatera Selatan",
+		"timezone": "WIB",
+		"lat": -2.9761,
+		"lng": 104.7754
+	},
+	{
+		"name": "Banda Aceh",
+		"province": "Aceh",
+		"timezone": "WIB",
+		"lat": 5.5483,
+		"lng": 95.3238
+	},
+	{
+		"name": "Padang",
+		"province": "Sumatera Barat",
+		"timezone": "WIB",
+		"lat": -0.9471,
+		"lng": 100.4172
+	},
+	{
+		"name": "Denpasar",
+		"province": "Bali",
+		"timezone": "WITA",
+		"lat": -8.6705,
+		"lng": 115.2126
+	},
+	{
+		"name": "Banjarmasin",
+		"province": "Kalimantan Selatan",
+		"timezone": "WITA",
+		"lat": -3.3194,
+		"lng": 114.5908
+	},
+	{
+		"name": "Balikpapan",
+		"province": "Kalimantan Timur",
+		"timezone": "WITA",
+		"lat": -1.2379,
+		"lng": 116.8529
+	},
+	{
+		"name": "Samarinda",
+		"province": "Kalimantan Timur",
+		"timezone": "WITA",
+		"lat": -0.5022,
+		"lng": 117.1536
+	},
+	{
+		"name": "Manado",
+		"province": "Sulawesi Utara",
+		"timezone": "WITA",
+		"lat": 1.4748,
+		"lng": 124.8421
+	},
+	{
+		"name": "Mataram",
+		"province": "Nusa Tenggara Barat",
+		"timezone": "WITA",
+		"lat": -8.5833,
+		"lng": 116.1167
+	},
+	{
+		"name": "Kupang",
+		"province": "Nusa Tenggara Timur",
+		"timezone": "WITA",
+		"lat": -10.1772,
+		"lng": 123.607
+	},
+	{
+		"name": "Ambon",
+		"province": "Maluku",
+		"timezone": "WIT",
+		"lat": -3.6547,
+		"lng": 128.1906
+	},
+	{
+		"name": "Jayapura",
+		"province": "Papua",
+		"timezone": "WIT",
+		"lat": -2.5337,
+		"lng": 140.7181
+	},
+	{
+		"name": "Sorong",
+		"province": "Papua Barat Daya",
+		"timezone": "WIT",
+		"lat": -0.8762,
+		"lng": 131.2558
+	},
+	{
+		"name": "Ternate",
+		"province": "Maluku Utara",
+		"timezone": "WIT",
+		"lat": 0.7905,
+		"lng": 127.3828
+	}
+]

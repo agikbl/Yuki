@@ -1,0 +1,195 @@
+/* PhoneDropModal.css - Local Wi-Fi AirDrop Styles for Yuki (Theme-Adaptive) */
+
+.phone-drop-modal-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 10000;
+	background: rgba(0, 0, 0, 0.65);
+	backdrop-filter: blur(8px);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	animation: phoneDropFade 0.18s ease-out;
+}
+
+.phone-drop-card {
+	width: 90%;
+	max-width: 320px;
+	background: var(--yuki-bg-expanded, rgba(15, 23, 42, 0.95));
+	border: 1px solid var(--yuki-border, rgba(255, 255, 255, 0.14));
+	border-radius: 16px;
+	padding: 12px 14px 12px 14px;
+	color: var(--yuki-notch-text-color, var(--yuki-text, #f8fafc));
+	box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+}
+
+.phone-drop-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 6px;
+}
+
+.phone-drop-title-wrap {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.phone-drop-icon {
+	color: var(--yuki-notch-text-color, var(--yuki-text, #ffffff));
+}
+
+.phone-drop-title {
+	font-size: 12.5px;
+	font-weight: 700;
+	color: var(--yuki-notch-text-color, var(--yuki-text, #ffffff));
+}
+
+.phone-drop-close-btn {
+	background: transparent;
+	border: none;
+	color: var(--yuki-text-muted, rgba(255, 255, 255, 0.6));
+	cursor: pointer;
+	padding: 4px;
+	border-radius: 6px;
+	display: flex;
+	align-items: center;
+}
+
+.phone-drop-close-btn:hover {
+	background: rgba(255, 255, 255, 0.1);
+	color: #fff;
+}
+
+.phone-drop-desc {
+	font-size: 10.5px;
+	color: var(--yuki-text-muted, rgba(255, 255, 255, 0.65));
+	line-height: 1.35;
+	margin: 0 0 8px 0;
+}
+
+.phone-drop-received-toast {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	background: rgba(16, 185, 129, 0.2);
+	border: 1px solid rgba(16, 185, 129, 0.4);
+	color: #34d399;
+	padding: 5px 8px;
+	border-radius: 8px;
+	font-size: 10.5px;
+	font-weight: 600;
+	margin-bottom: 8px;
+	animation: phoneDropFade 0.2s ease-out;
+}
+
+.phone-drop-qr-box {
+	width: 100%;
+	height: 148px;
+	background: rgba(0, 0, 0, 0.35);
+	border: 1px solid var(--yuki-border, rgba(255, 255, 255, 0.1));
+	border-radius: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-bottom: 8px;
+	overflow: hidden;
+}
+
+.phone-drop-qr-inner {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 5px;
+}
+
+.phone-drop-qr-img {
+	width: 110px;
+	height: 110px;
+	background: #ffffff;
+	padding: 4px;
+	border-radius: 8px;
+	box-sizing: border-box;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.phone-drop-token-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 9.5px;
+	font-family: monospace;
+	font-weight: 700;
+	color: var(--yuki-notch-text-color, var(--yuki-text, #ffffff));
+	background: var(--yuki-group-bg, rgba(255, 255, 255, 0.08));
+	border: 1px solid var(--yuki-border, rgba(255, 255, 255, 0.12));
+	padding: 2px 7px;
+	border-radius: 8px;
+}
+
+.phone-drop-loading {
+	font-size: 10.5px;
+	color: var(--yuki-text-muted, rgba(255, 255, 255, 0.5));
+}
+
+.phone-drop-url-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	background: var(--yuki-group-bg, rgba(255, 255, 255, 0.05));
+	border: 1px solid var(--yuki-border, rgba(255, 255, 255, 0.1));
+	border-radius: 8px;
+	padding: 5px 8px;
+	margin-bottom: 8px;
+}
+
+.phone-drop-url-text {
+	font-size: 10px;
+	color: var(--yuki-notch-text-color, var(--yuki-text, #ffffff));
+	font-family: monospace;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	max-width: 240px;
+}
+
+.phone-drop-copy-btn {
+	background: transparent;
+	border: none;
+	color: var(--yuki-text-muted, rgba(255, 255, 255, 0.7));
+	cursor: pointer;
+	padding: 2px;
+	display: flex;
+	align-items: center;
+}
+
+.phone-drop-copy-btn:hover {
+	color: var(--yuki-notch-text-color, var(--yuki-text, #ffffff));
+}
+
+.phone-drop-footer {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	font-size: 10px;
+	color: var(--yuki-text-muted, rgba(255, 255, 255, 0.65));
+}
+
+.phone-drop-timer strong {
+	color: var(--yuki-notch-text-color, var(--yuki-text, #ffffff));
+}
+
+@keyframes phoneDropFade {
+	from {
+		opacity: 0;
+		transform: scale(0.96);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}

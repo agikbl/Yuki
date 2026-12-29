@@ -1,0 +1,1065 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>YUKI — Interactive Resting Mascot Eye Idle Companion (Stitch Backup)</title>
+		<style>
+			/* ==========================================================================
+       CYBER-MINIMALIST ANIME MASCOT SYSTEM (Survey 2 Part B)
+       ========================================================================== */
+			:root {
+				--bg-dark: #06080d;
+				--bg-card: rgba(13, 19, 33, 0.85);
+				--border-color: rgba(0, 229, 255, 0.2);
+				--cyber-cyan: #00e5ff;
+				--cyber-blue: #3b82f6;
+				--cyber-green: #10b981;
+				--cyber-amber: #f59e0b;
+				--cyber-pink: #ec4899;
+				--cyber-glow: 0 0 12px rgba(0, 229, 255, 0.65);
+				--font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+				--font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+			}
+
+			* {
+				box-sizing: border-box;
+				margin: 0;
+				padding: 0;
+			}
+
+			body {
+				font-family: var(--font-stack);
+				color: #f8fafc;
+				background: #04060a radial-gradient(circle at 50% 20%, #0d1527 0%, #04060a 80%);
+				min-height: 100vh;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				padding: 24px;
+				overflow-x: hidden;
+				user-select: none;
+				-webkit-font-smoothing: antialiased;
+			}
+
+			/* Ambient cyber circuit lines */
+			.circuit-lines {
+				position: fixed;
+				inset: 0;
+				background-image:
+					linear-gradient(to right, rgba(0, 229, 255, 0.02) 1px, transparent 1px),
+					linear-gradient(to bottom, rgba(0, 229, 255, 0.02) 1px, transparent 1px);
+				background-size: 32px 32px;
+				pointer-events: none;
+				z-index: 0;
+			}
+
+			/* Header Bar */
+			.companion-header {
+				width: 100%;
+				max-width: 980px;
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				margin-bottom: 20px;
+				z-index: 10;
+			}
+
+			.companion-title-group {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+			}
+
+			.mascot-badge {
+				background: rgba(0, 229, 255, 0.15);
+				border: 1px solid var(--border-color);
+				color: var(--cyber-cyan);
+				padding: 4px 12px;
+				border-radius: 20px;
+				font-size: 12px;
+				font-weight: 700;
+				letter-spacing: 0.8px;
+			}
+
+			/* Live Performance Metrics HUD */
+			.metrics-hud {
+				display: flex;
+				gap: 16px;
+				background: var(--bg-card);
+				border: 1px solid var(--border-color);
+				border-radius: 12px;
+				padding: 8px 16px;
+				backdrop-filter: blur(16px);
+				box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+			}
+
+			.metric-item {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+			}
+
+			.metric-value {
+				font-family: var(--font-mono);
+				font-size: 13px;
+				font-weight: 800;
+				color: var(--cyber-cyan);
+			}
+
+			.metric-label {
+				font-size: 9.5px;
+				text-transform: uppercase;
+				color: rgba(255, 255, 255, 0.5);
+				letter-spacing: 0.5px;
+			}
+
+			/* Main Showcase Stage */
+			.showcase-stage {
+				width: 100%;
+				max-width: 980px;
+				display: grid;
+				grid-template-columns: 1.2fr 0.8fr;
+				gap: 24px;
+				z-index: 10;
+			}
+
+			/* Left: Interactive Mascot Canvas Card */
+			.canvas-card {
+				background: var(--bg-card);
+				border: 1px solid var(--border-color);
+				border-radius: 20px;
+				padding: 24px;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				position: relative;
+				box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+				backdrop-filter: blur(20px);
+			}
+
+			.card-headline {
+				width: 100%;
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				margin-bottom: 24px;
+			}
+
+			.headline-tag {
+				font-size: 11px;
+				text-transform: uppercase;
+				letter-spacing: 1px;
+				color: rgba(255, 255, 255, 0.6);
+			}
+
+			.active-state-tag {
+				font-size: 11.5px;
+				font-weight: 700;
+				color: var(--cyber-cyan);
+				background: rgba(0, 229, 255, 0.12);
+				border: 1px solid rgba(0, 229, 255, 0.3);
+				padding: 3px 10px;
+				border-radius: 12px;
+			}
+
+			/* Live Notch Pill Container Simulation (150x34px) */
+			.notch-simulation-wrapper {
+				position: relative;
+				width: 220px;
+				height: 48px;
+				background: rgba(0, 0, 0, 0.92);
+				border-bottom: 1px solid var(--border-color);
+				border-left: 1px solid var(--border-color);
+				border-right: 1px solid var(--border-color);
+				border-radius: 0 0 24px 24px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+				margin-bottom: 28px;
+			}
+
+			/* Concave Flares on simulation */
+			.sim-flare-left,
+			.sim-flare-right {
+				position: absolute;
+				top: 0;
+				width: 14px;
+				height: 13px;
+				background: rgba(0, 0, 0, 0.92);
+				pointer-events: none;
+			}
+			.sim-flare-left {
+				right: 100%;
+				clip-path: path("M 14 0 C 14 0, 14 3, 11 8 C 8 13, 0 13, 0 13 L 14 13 Z");
+			}
+			.sim-flare-right {
+				left: 100%;
+				clip-path: path("M 0 0 C 0 0, 0 3, 3 8 C 6 13, 14 13, 14 13 L 0 13 Z");
+			}
+
+			/* Large Interactive Gaze Arena */
+			.gaze-tracking-arena {
+				width: 100%;
+				height: 220px;
+				background: rgba(0, 0, 0, 0.5);
+				border: 1px dashed rgba(0, 229, 255, 0.3);
+				border-radius: 16px;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				position: relative;
+				cursor: crosshair;
+				overflow: hidden;
+				transition: border-color 0.2s;
+			}
+
+			.gaze-tracking-arena:hover {
+				border-color: var(--cyber-cyan);
+			}
+
+			.arena-instruction {
+				font-size: 11px;
+				color: rgba(255, 255, 255, 0.4);
+				margin-top: 14px;
+				pointer-events: none;
+			}
+
+			.target-crosshair {
+				position: absolute;
+				width: 24px;
+				height: 24px;
+				border: 1px solid rgba(0, 229, 255, 0.5);
+				border-radius: 50%;
+				pointer-events: none;
+				transform: translate(-50%, -50%);
+				opacity: 0;
+				transition: opacity 0.15s;
+			}
+
+			.gaze-tracking-arena:hover .target-crosshair {
+				opacity: 1;
+			}
+
+			/* ==========================================================================
+       PARAMETRIC VECTOR SVG MASCOT ANATOMY (Survey 2 Part B.1)
+       ========================================================================== */
+			.yuki-mascot-root {
+				position: relative;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				user-select: none;
+				pointer-events: none;
+				transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+			}
+
+			/* Ambient Cyber Bloom */
+			.yuki-mascot-halo {
+				position: absolute;
+				width: 110px;
+				height: 30px;
+				border-radius: 50%;
+				background: radial-gradient(ellipse at center, rgba(0, 229, 255, 0.22) 0%, transparent 72%);
+				filter: blur(8px);
+				will-change: opacity, transform;
+				animation: yukiHaloPulse 4.2s infinite ease-in-out;
+			}
+
+			@keyframes yukiHaloPulse {
+				0%,
+				100% {
+					opacity: 0.65;
+					transform: scale3d(1, 1, 1);
+				}
+				50% {
+					opacity: 1;
+					transform: scale3d(1.12, 1.08, 1);
+				}
+			}
+
+			.yuki-mascot-svg {
+				width: 96px;
+				height: 32px;
+				overflow: visible;
+				filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.7));
+				transition: filter 0.3s ease;
+			}
+
+			.yuki-eye {
+				transform-origin: center;
+				transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+			}
+
+			.yuki-pupil-group {
+				will-change: transform;
+				transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+			}
+
+			/* Hidden curves for happy / sleeping states */
+			.yuki-happy-arc,
+			.yuki-sleep-arc {
+				opacity: 0;
+				stroke-dasharray: 40;
+				stroke-dashoffset: 40;
+				transition:
+					opacity 0.2s ease,
+					stroke-dashoffset 0.25s ease-out;
+			}
+
+			/* Natural Blinking Animation */
+			.is-blinking .yuki-eye {
+				animation: yukiBlink 0.14s ease-in-out forwards;
+			}
+
+			@keyframes yukiBlink {
+				0%,
+				100% {
+					transform: scaleY(1);
+				}
+				50% {
+					transform: scaleY(0.08);
+				}
+			}
+
+			/* --- 8 VISUAL STATE MODES --- */
+
+			/* 1. Alert / Normal (Default) */
+			.mood-normal .yuki-eye {
+				animation: yukiNormalBreathe 3.8s infinite ease-in-out;
+			}
+			@keyframes yukiNormalBreathe {
+				0%,
+				100% {
+					transform: scaleY(1);
+				}
+				50% {
+					transform: scaleY(0.96);
+				}
+			}
+
+			/* 2. Looking Around (Saccades) */
+			.mood-saccade .yuki-pupil-group {
+				animation: yukiSaccadeDrift 3.2s infinite cubic-bezier(0.2, 0.8, 0.2, 1);
+			}
+			@keyframes yukiSaccadeDrift {
+				0%,
+				100% {
+					transform: translate3d(0, 0, 0);
+				}
+				20% {
+					transform: translate3d(-4px, -1px, 0);
+				}
+				50% {
+					transform: translate3d(4px, 0.5px, 0);
+				}
+				75% {
+					transform: translate3d(0, -2px, 0);
+				}
+			}
+
+			/* 3. Cursor Tracking (Handled by JS damped spring) */
+
+			/* 4. Drowsy / Heavy Eyelids */
+			.mood-drowsy .yuki-eye {
+				transform: scaleY(0.55);
+			}
+			.mood-drowsy .yuki-mascot-halo {
+				background: radial-gradient(ellipse at center, rgba(245, 158, 11, 0.2) 0%, transparent 70%);
+			}
+
+			/* 5. Deep Sleep (Zzz) */
+			.mood-sleeping .yuki-pupil-group,
+			.mood-sleeping rect {
+				opacity: 0;
+			}
+			.mood-sleeping .yuki-sleep-arc {
+				opacity: 0.9;
+				stroke-dashoffset: 0;
+			}
+			.mood-sleeping .yuki-mascot-halo {
+				background: radial-gradient(
+					ellipse at center,
+					rgba(59, 130, 246, 0.15) 0%,
+					transparent 70%
+				);
+				animation: yukiSleepPulse 5.2s infinite ease-in-out;
+			}
+			@keyframes yukiSleepPulse {
+				0%,
+				100% {
+					opacity: 0.3;
+					transform: scale3d(0.9, 0.9, 1);
+				}
+				50% {
+					opacity: 0.7;
+					transform: scale3d(1.05, 1.05, 1);
+				}
+			}
+
+			/* Floating Zzz Particles */
+			.zzz-particle {
+				position: absolute;
+				font-family: var(--font-mono);
+				font-size: 13px;
+				font-weight: 800;
+				color: #60a5fa;
+				opacity: 0;
+				pointer-events: none;
+			}
+			.mood-sleeping .zzz-particle {
+				animation: floatZzz 3.6s infinite ease-out;
+			}
+			@keyframes floatZzz {
+				0% {
+					opacity: 0;
+					transform: translate3d(24px, 0, 0) scale(0.6);
+				}
+				30% {
+					opacity: 0.8;
+				}
+				80% {
+					opacity: 0.8;
+				}
+				100% {
+					opacity: 0;
+					transform: translate3d(36px, -24px, 0) scale(1.2);
+				}
+			}
+
+			/* 6. Happy / Celebration */
+			.mood-happy .yuki-pupil-group,
+			.mood-happy rect {
+				opacity: 0;
+			}
+			.mood-happy .yuki-happy-arc {
+				opacity: 1;
+				stroke-dashoffset: 0;
+			}
+			.mood-happy .yuki-mascot-svg {
+				filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.85));
+				animation: yukiHop 0.42s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+			}
+			@keyframes yukiHop {
+				0%,
+				100% {
+					transform: translateY(0);
+				}
+				50% {
+					transform: translateY(-4px);
+				}
+			}
+
+			/* 7. Focus / Study */
+			.mood-focus .yuki-eye.left-eye {
+				transform: scaleY(0.82) rotate(3.5deg);
+			}
+			.mood-focus .yuki-eye.right-eye {
+				transform: scaleY(0.82) rotate(-3.5deg);
+			}
+			.mood-focus .yuki-mascot-svg {
+				filter: drop-shadow(0 0 12px rgba(0, 229, 255, 0.95));
+			}
+
+			/* 8. Thinking / Converting (Orbital Particles) */
+			.mood-thinking .yuki-eye {
+				transform: scale(1.08);
+			}
+			.orbital-ring {
+				opacity: 0;
+				transform-origin: 38px 16px;
+			}
+			.mood-thinking .orbital-ring {
+				opacity: 1;
+				animation: spinOrbital 1.2s infinite linear;
+			}
+			@keyframes spinOrbital {
+				from {
+					transform: rotate(0deg);
+				}
+				to {
+					transform: rotate(360deg);
+				}
+			}
+
+			/* Right: State Selector & Interactive Lab Card */
+			.controls-card {
+				background: var(--bg-card);
+				border: 1px solid var(--border-color);
+				border-radius: 20px;
+				padding: 24px;
+				display: flex;
+				flex-direction: column;
+				gap: 16px;
+				box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+				backdrop-filter: blur(20px);
+			}
+
+			.controls-section-title {
+				font-size: 12px;
+				font-weight: 700;
+				text-transform: uppercase;
+				letter-spacing: 0.8px;
+				color: rgba(255, 255, 255, 0.6);
+				margin-bottom: 4px;
+			}
+
+			.state-btn-grid {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 8px;
+			}
+
+			.state-btn {
+				background: rgba(255, 255, 255, 0.06);
+				border: 1px solid rgba(255, 255, 255, 0.12);
+				border-radius: 10px;
+				padding: 10px 12px;
+				color: #fff;
+				font-size: 11.5px;
+				font-weight: 600;
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				cursor: pointer;
+				transition: all 0.16s ease;
+				text-align: left;
+			}
+
+			.state-btn:hover {
+				background: rgba(255, 255, 255, 0.14);
+				border-color: rgba(255, 255, 255, 0.25);
+				transform: translateY(-1px);
+			}
+
+			.state-btn.active {
+				background: var(--cyber-cyan);
+				color: #04060a;
+				border-color: var(--cyber-cyan);
+				box-shadow: 0 0 12px var(--border-color);
+			}
+
+			.settings-param-row {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				background: rgba(255, 255, 255, 0.04);
+				border: 1px solid rgba(255, 255, 255, 0.08);
+				border-radius: 10px;
+				padding: 8px 12px;
+				font-size: 11.5px;
+			}
+
+			.param-slider {
+				width: 110px;
+				accent-color: var(--cyber-cyan);
+				height: 4px;
+			}
+
+			/* Bottom Architecture Callout */
+			.arch-banner {
+				width: 100%;
+				max-width: 980px;
+				margin-top: 24px;
+				background: rgba(13, 19, 33, 0.7);
+				border: 1px solid rgba(255, 255, 255, 0.1);
+				border-radius: 14px;
+				padding: 14px 18px;
+				font-size: 11.5px;
+				color: rgba(255, 255, 255, 0.7);
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				z-index: 10;
+			}
+
+			.arch-points {
+				display: flex;
+				gap: 20px;
+			}
+
+			.arch-point {
+				display: flex;
+				align-items: center;
+				gap: 6px;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="circuit-lines"></div>
+
+		<!-- Header Bar -->
+		<div class="companion-header">
+			<div class="companion-title-group">
+				<div class="mascot-badge">YUKI LIVING COMPANION</div>
+				<span style="font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.7)"
+					>8-State Parametric Vector SVG Mascot Engine</span
+				>
+			</div>
+
+			<!-- Live Performance Metrics HUD -->
+			<div class="metrics-hud">
+				<div class="metric-item">
+					<span class="metric-value" id="metric-cpu">0.0%</span>
+					<span class="metric-label">Idle CPU</span>
+				</div>
+				<div class="metric-item">
+					<span class="metric-value">1</span>
+					<span class="metric-label">GPU Layer</span>
+				</div>
+				<div class="metric-item">
+					<span class="metric-value">&lt; 1.2 MB</span>
+					<span class="metric-label">Memory</span>
+				</div>
+				<div class="metric-item">
+					<span class="metric-value">60 FPS</span>
+					<span class="metric-label">Compositor</span>
+				</div>
+			</div>
+		</div>
+
+		<!-- Main Showcase Stage -->
+		<div class="showcase-stage">
+			<!-- Left: Interactive Mascot Canvas -->
+			<div class="canvas-card">
+				<div class="card-headline">
+					<span class="headline-tag">Interactive Preview Arena</span>
+					<span class="active-state-tag" id="current-state-badge">1. Alert / Normal</span>
+				</div>
+
+				<!-- Real Notch Pill Simulation (150x34px) -->
+				<div class="notch-simulation-wrapper">
+					<div class="sim-flare-left"></div>
+					<div class="sim-flare-right"></div>
+
+					<!-- Parametric Mascot Eyes in Notch -->
+					<div class="yuki-mascot-root mood-normal" id="yuki-mascot-notch">
+						<div class="yuki-mascot-halo"></div>
+						<div class="zzz-particle">Zzz</div>
+
+						<svg
+							class="yuki-mascot-svg"
+							viewBox="0 0 76 24"
+							fill="none"
+							xmlns="http://www.w3.org/2000/svg"
+						>
+							<defs>
+								<radialGradient id="iris-gradient-notch" cx="50%" cy="50%" r="50%">
+									<stop offset="0%" stop-color="#FFFFFF" />
+									<stop offset="45%" stop-color="#00E5FF" />
+									<stop offset="85%" stop-color="#2563EB" />
+									<stop offset="100%" stop-color="#06080D" />
+								</radialGradient>
+								<clipPath id="left-clip-notch">
+									<rect x="12" y="3" width="18" height="18" rx="9" />
+								</clipPath>
+								<clipPath id="right-clip-notch">
+									<rect x="46" y="3" width="18" height="18" rx="9" />
+								</clipPath>
+							</defs>
+
+							<!-- Orbital Thinking Sparks -->
+							<g class="orbital-ring">
+								<circle cx="21" cy="4" r="1.2" fill="#00E5FF" />
+								<circle cx="55" cy="20" r="1.2" fill="#00E5FF" />
+							</g>
+
+							<!-- LEFT EYE -->
+							<g class="yuki-eye left-eye">
+								<g clip-path="url(#left-clip-notch)">
+									<rect x="12" y="3" width="18" height="18" rx="9" fill="#06080D" />
+									<g class="yuki-pupil-group" id="pupil-left-notch">
+										<ellipse cx="21" cy="12" rx="6.5" ry="7.5" fill="url(#iris-gradient-notch)" />
+										<circle cx="23.2" cy="9.5" r="1.6" fill="#FFFFFF" opacity="0.9" />
+									</g>
+								</g>
+								<path
+									class="yuki-happy-arc"
+									d="M 13 13 Q 21 6 29 13"
+									stroke="#00E5FF"
+									stroke-width="2.5"
+									stroke-linecap="round"
+								/>
+								<path
+									class="yuki-sleep-arc"
+									d="M 13 11 Q 21 16 29 11"
+									stroke="#3B82F6"
+									stroke-width="2.2"
+									stroke-linecap="round"
+								/>
+							</g>
+
+							<!-- RIGHT EYE -->
+							<g class="yuki-eye right-eye">
+								<g clip-path="url(#right-clip-notch)">
+									<rect x="46" y="3" width="18" height="18" rx="9" fill="#06080D" />
+									<g class="yuki-pupil-group" id="pupil-right-notch">
+										<ellipse cx="55" cy="12" rx="6.5" ry="7.5" fill="url(#iris-gradient-notch)" />
+										<circle cx="57.2" cy="9.5" r="1.6" fill="#FFFFFF" opacity="0.9" />
+									</g>
+								</g>
+								<path
+									class="yuki-happy-arc"
+									d="M 47 13 Q 55 6 63 13"
+									stroke="#00E5FF"
+									stroke-width="2.5"
+									stroke-linecap="round"
+								/>
+								<path
+									class="yuki-sleep-arc"
+									d="M 47 11 Q 55 16 63 11"
+									stroke="#3B82F6"
+									stroke-width="2.2"
+									stroke-linecap="round"
+								/>
+							</g>
+						</svg>
+					</div>
+				</div>
+
+				<!-- Large Interactive Gaze Arena -->
+				<div
+					class="gaze-tracking-arena"
+					id="tracking-arena"
+					onmousemove="handleArenaMouseMove(event)"
+					onmouseleave="handleArenaMouseLeave()"
+				>
+					<div class="target-crosshair" id="arena-crosshair"></div>
+
+					<!-- Scaled Mascot in Center of Arena -->
+					<div
+						class="yuki-mascot-root mood-normal"
+						id="yuki-mascot-arena"
+						style="transform: scale(2.2)"
+					>
+						<div class="yuki-mascot-halo"></div>
+						<div class="zzz-particle">Zzz</div>
+
+						<svg
+							class="yuki-mascot-svg"
+							viewBox="0 0 76 24"
+							fill="none"
+							xmlns="http://www.w3.org/2000/svg"
+						>
+							<defs>
+								<radialGradient id="iris-gradient-arena" cx="50%" cy="50%" r="50%">
+									<stop offset="0%" stop-color="#FFFFFF" />
+									<stop offset="45%" stop-color="#00E5FF" />
+									<stop offset="85%" stop-color="#2563EB" />
+									<stop offset="100%" stop-color="#06080D" />
+								</radialGradient>
+								<clipPath id="left-clip-arena">
+									<rect x="12" y="3" width="18" height="18" rx="9" />
+								</clipPath>
+								<clipPath id="right-clip-arena">
+									<rect x="46" y="3" width="18" height="18" rx="9" />
+								</clipPath>
+							</defs>
+
+							<!-- Orbital Thinking Sparks -->
+							<g class="orbital-ring">
+								<circle cx="21" cy="4" r="1.2" fill="#00E5FF" />
+								<circle cx="55" cy="20" r="1.2" fill="#00E5FF" />
+							</g>
+
+							<!-- LEFT EYE -->
+							<g class="yuki-eye left-eye">
+								<g clip-path="url(#left-clip-arena)">
+									<rect x="12" y="3" width="18" height="18" rx="9" fill="#06080D" />
+									<g class="yuki-pupil-group" id="pupil-left-arena">
+										<ellipse cx="21" cy="12" rx="6.5" ry="7.5" fill="url(#iris-gradient-arena)" />
+										<circle cx="23.2" cy="9.5" r="1.6" fill="#FFFFFF" opacity="0.9" />
+									</g>
+								</g>
+								<path
+									class="yuki-happy-arc"
+									d="M 13 13 Q 21 6 29 13"
+									stroke="#00E5FF"
+									stroke-width="2.5"
+									stroke-linecap="round"
+								/>
+								<path
+									class="yuki-sleep-arc"
+									d="M 13 11 Q 21 16 29 11"
+									stroke="#3B82F6"
+									stroke-width="2.2"
+									stroke-linecap="round"
+								/>
+							</g>
+
+							<!-- RIGHT EYE -->
+							<g class="yuki-eye right-eye">
+								<g clip-path="url(#right-clip-arena)">
+									<rect x="46" y="3" width="18" height="18" rx="9" fill="#06080D" />
+									<g class="yuki-pupil-group" id="pupil-right-arena">
+										<ellipse cx="55" cy="12" rx="6.5" ry="7.5" fill="url(#iris-gradient-arena)" />
+										<circle cx="57.2" cy="9.5" r="1.6" fill="#FFFFFF" opacity="0.9" />
+									</g>
+								</g>
+								<path
+									class="yuki-happy-arc"
+									d="M 47 13 Q 55 6 63 13"
+									stroke="#00E5FF"
+									stroke-width="2.5"
+									stroke-linecap="round"
+								/>
+								<path
+									class="yuki-sleep-arc"
+									d="M 47 11 Q 55 16 63 11"
+									stroke="#3B82F6"
+									stroke-width="2.2"
+									stroke-linecap="round"
+								/>
+							</g>
+						</svg>
+					</div>
+
+					<div class="arena-instruction">
+						Move cursor anywhere inside this arena to test real-time 2D gaze tracking
+					</div>
+				</div>
+			</div>
+
+			<!-- Right: Visual State Selector & Controls -->
+			<div class="controls-card">
+				<div class="controls-section-title">8 Parametric Visual States</div>
+
+				<div class="state-btn-grid">
+					<button class="state-btn active" onclick="setMascotMood('normal', this)">
+						<span>( • )</span> 1. Alert / Normal
+					</button>
+					<button class="state-btn" onclick="setMascotMood('saccade', this)">
+						<span>(• )</span> 2. Looking Around
+					</button>
+					<button class="state-btn" onclick="setMascotMood('tracking', this)">
+						<span>( ◓ )</span> 3. Cursor Track
+					</button>
+					<button class="state-btn" onclick="setMascotMood('drowsy', this)">
+						<span>( - )</span> 4. Drowsy / Heavy
+					</button>
+					<button class="state-btn" onclick="setMascotMood('sleeping', this)">
+						<span>︵ ︵</span> 5. Deep Sleep
+					</button>
+					<button class="state-btn" onclick="setMascotMood('happy', this)">
+						<span>^ ^</span> 6. Happy / Won
+					</button>
+					<button class="state-btn" onclick="setMascotMood('focus', this)">
+						<span>\ ◓ /</span> 7. Focus / Study
+					</button>
+					<button class="state-btn" onclick="setMascotMood('thinking', this)">
+						<span>◒ ◌</span> 8. Converting
+					</button>
+				</div>
+
+				<div class="controls-section-title" style="margin-top: 10px">Simulation Parameters</div>
+
+				<div class="settings-param-row">
+					<span>Natural Idle Auto-Blink</span>
+					<input
+						type="checkbox"
+						id="chk-autoblink"
+						checked
+						style="accent-color: var(--cyber-cyan); width: 18px; height: 18px; cursor: pointer"
+					/>
+				</div>
+
+				<div class="settings-param-row">
+					<span>Gaze Sensitivity (±px)</span>
+					<input
+						type="range"
+						class="param-slider"
+						id="slider-gaze"
+						min="2"
+						max="6"
+						value="4.5"
+						oninput="gazeSensitivity = parseFloat(this.value)"
+					/>
+				</div>
+
+				<div class="settings-param-row">
+					<span>Ambient Bloom Glow</span>
+					<input
+						type="range"
+						class="param-slider"
+						min="0"
+						max="100"
+						value="70"
+						oninput="setBloomOpacity(this.value)"
+					/>
+				</div>
+
+				<button
+					class="state-btn active"
+					style="
+						margin-top: 6px;
+						justify-content: center;
+						font-weight: 700;
+						background: var(--cyber-cyan);
+					"
+					onclick="triggerCelebration()"
+				>
+					🎉 Trigger Task Done Celebration
+				</button>
+			</div>
+		</div>
+
+		<!-- Bottom Architecture Specification Callout -->
+		<div class="arch-banner">
+			<div style="font-weight: 700; color: #fff">Zero-Cost Hardware Compositor Architecture:</div>
+			<div class="arch-points">
+				<div class="arch-point">
+					<span style="color: var(--cyber-cyan)">✓</span> translate3d / scale3d only
+				</div>
+				<div class="arch-point">
+					<span style="color: var(--cyber-cyan)">✓</span> will-change: transform
+				</div>
+				<div class="arch-point">
+					<span style="color: var(--cyber-cyan)">✓</span> RAF paused on blur
+				</div>
+				<div class="arch-point">
+					<span style="color: var(--cyber-cyan)">✓</span> 0% CPU consumption
+				</div>
+			</div>
+		</div>
+
+		<!-- ==========================================================================
+       INTERACTIVE BEHAVIOR LOGIC
+       ========================================================================== -->
+		<script>
+			let currentMood = "normal";
+			let gazeSensitivity = 4.5;
+
+			// Mood descriptions
+			const moodNames = {
+				normal: "1. Alert / Normal (Breathing Cycle)",
+				saccade: "2. Looking Around (Idle Saccades)",
+				tracking: "3. Cursor Tracking (2D Gaze Follow)",
+				drowsy: "4. Drowsy / Heavy Eyelids",
+				sleeping: "5. Deep Sleep (Zzz Breathing Wave)",
+				happy: "6. Happy / Celebration Hop",
+				focus: "7. Focus / Study Mode",
+				thinking: "8. Converting / Thinking Orbital"
+			};
+
+			function setMascotMood(mood, btn) {
+				currentMood = mood;
+
+				const notchEl = document.getElementById("yuki-mascot-notch");
+				const arenaEl = document.getElementById("yuki-mascot-arena");
+
+				// Clear previous mood classes
+				const allMoods = [
+					"mood-normal",
+					"mood-saccade",
+					"mood-tracking",
+					"mood-drowsy",
+					"mood-sleeping",
+					"mood-happy",
+					"mood-focus",
+					"mood-thinking"
+				];
+				allMoods.forEach((m) => {
+					notchEl.classList.remove(m);
+					arenaEl.classList.remove(m);
+				});
+
+				notchEl.classList.add(`mood-${mood}`);
+				arenaEl.classList.add(`mood-${mood}`);
+
+				document.getElementById("current-state-badge").textContent = moodNames[mood];
+
+				// Update buttons
+				if (btn) {
+					document.querySelectorAll(".state-btn").forEach((b) => b.classList.remove("active"));
+					btn.classList.add("active");
+				}
+
+				// Metric simulation: active CPU spikes to 0.1%, then settles
+				const cpuEl = document.getElementById("metric-cpu");
+				cpuEl.textContent = "<0.1%";
+				setTimeout(() => {
+					cpuEl.textContent = "0.0%";
+				}, 400);
+			}
+
+			// Interactive Cursor Tracking
+			function handleArenaMouseMove(e) {
+				const arena = document.getElementById("tracking-arena");
+				const rect = arena.getBoundingClientRect();
+				const crosshair = document.getElementById("arena-crosshair");
+
+				const x = e.clientX - rect.left;
+				const y = e.clientY - rect.top;
+
+				crosshair.style.left = `${x}px`;
+				crosshair.style.top = `${y}px`;
+
+				if (currentMood === "sleeping") return;
+
+				const centerX = rect.width / 2;
+				const centerY = rect.height / 2;
+
+				const deltaX = (x - centerX) / centerX;
+				const deltaY = (y - centerY) / centerY;
+
+				const offsetX = Math.max(
+					-gazeSensitivity,
+					Math.min(gazeSensitivity, deltaX * gazeSensitivity)
+				);
+				const offsetY = Math.max(-2.5, Math.min(2.5, deltaY * 2.5));
+
+				applyPupilOffset(offsetX, offsetY);
+			}
+
+			function handleArenaMouseLeave() {
+				applyPupilOffset(0, 0);
+			}
+
+			function applyPupilOffset(x, y) {
+				const style = `translate3d(${x}px, ${y}px, 0)`;
+				document.getElementById("pupil-left-notch").style.transform = style;
+				document.getElementById("pupil-right-notch").style.transform = style;
+				document.getElementById("pupil-left-arena").style.transform = style;
+				document.getElementById("pupil-right-arena").style.transform = style;
+			}
+
+			// Natural Idle Auto-Blink Loop
+			function scheduleBlink() {
+				const delay = Math.random() * 3500 + 3000;
+				setTimeout(() => {
+					const canBlink = document.getElementById("chk-autoblink").checked;
+					if (canBlink && currentMood !== "sleeping" && currentMood !== "happy") {
+						const notch = document.getElementById("yuki-mascot-notch");
+						const arena = document.getElementById("yuki-mascot-arena");
+
+						notch.classList.add("is-blinking");
+						arena.classList.add("is-blinking");
+
+						setTimeout(() => {
+							notch.classList.remove("is-blinking");
+							arena.classList.remove("is-blinking");
+						}, 140);
+					}
+					scheduleBlink();
+				}, delay);
+			}
+			scheduleBlink();
+
+			// Celebration Trigger
+			function triggerCelebration() {
+				setMascotMood("happy", document.querySelectorAll(".state-btn")[5]);
+				setTimeout(() => {
+					setMascotMood("normal", document.querySelectorAll(".state-btn")[0]);
+				}, 2500);
+			}
+
+			function setBloomOpacity(val) {
+				document.querySelectorAll(".yuki-mascot-halo").forEach((h) => {
+					h.style.opacity = val / 100;
+				});
+			}
+		</script>
+	</body>
+</html>

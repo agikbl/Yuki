@@ -1,0 +1,2271 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>YUKI — Current UI Architecture & Component Replica (Stitch Backup)</title>
+		<style>
+			/* ==========================================================================
+       YUKI DESIGN SYSTEM TOKENS (src/theme.ts & App.css)
+       ========================================================================== */
+			:root {
+				/* Dark Theme (Default) */
+				--bloom-bg: rgba(0, 0, 0, 0.82);
+				--bloom-bg-expanded: rgba(0, 0, 0, 0.94);
+				--bloom-text: #ffffff;
+				--bloom-text-muted: rgba(255, 255, 255, 0.65);
+				--bloom-border: rgba(255, 255, 255, 0.14);
+				--bloom-group-bg: rgba(255, 255, 255, 0.05);
+				--bloom-accent: #007aff;
+				--bloom-accent-soft: rgba(0, 122, 255, 0.22);
+				--water-track-color: rgba(255, 255, 255, 0.2);
+				--todo-item-bg: rgba(255, 255, 255, 0.08);
+				--todo-item-border: rgba(255, 255, 255, 0.14);
+				--todo-item-hover: rgba(255, 255, 255, 0.13);
+				--surface-glass: blur(28px) saturate(190%);
+				--font-stack:
+					-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial,
+					sans-serif;
+				--font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+			}
+
+			[data-theme="pink"] {
+				--bloom-bg: rgba(236, 72, 153, 0.85);
+				--bloom-bg-expanded: rgba(219, 39, 119, 0.95);
+				--bloom-text: #ffffff;
+				--bloom-text-muted: rgba(255, 255, 255, 0.84);
+				--bloom-border: rgba(255, 255, 255, 0.26);
+				--bloom-group-bg: rgba(255, 255, 255, 0.16);
+				--bloom-accent: #f472b6;
+				--bloom-accent-soft: rgba(244, 114, 182, 0.32);
+				--water-track-color: rgba(255, 255, 255, 0.3);
+				--todo-item-bg: rgba(255, 255, 255, 0.14);
+				--todo-item-border: rgba(255, 255, 255, 0.22);
+				--todo-item-hover: rgba(255, 255, 255, 0.2);
+			}
+
+			[data-theme="light"] {
+				--bloom-bg: rgba(255, 255, 255, 0.85);
+				--bloom-bg-expanded: rgba(245, 245, 247, 0.95);
+				--bloom-text: #1c1c1e;
+				--bloom-text-muted: rgba(28, 28, 30, 0.68);
+				--bloom-border: rgba(0, 0, 0, 0.12);
+				--bloom-group-bg: rgba(0, 0, 0, 0.05);
+				--bloom-accent: #007aff;
+				--bloom-accent-soft: rgba(0, 122, 255, 0.15);
+				--water-track-color: rgba(0, 0, 0, 0.15);
+				--todo-item-bg: rgba(0, 0, 0, 0.05);
+				--todo-item-border: rgba(0, 0, 0, 0.1);
+				--todo-item-hover: rgba(0, 0, 0, 0.08);
+			}
+
+			[data-theme="custom"] {
+				--bloom-bg: rgba(26, 32, 44, 0.88);
+				--bloom-bg-expanded: rgba(17, 24, 39, 0.96);
+				--bloom-text: #f9fafb;
+				--bloom-text-muted: rgba(243, 244, 246, 0.7);
+				--bloom-border: rgba(255, 255, 255, 0.16);
+				--bloom-group-bg: rgba(255, 255, 255, 0.07);
+				--bloom-accent: #10b981;
+				--bloom-accent-soft: rgba(16, 185, 129, 0.25);
+				--water-track-color: rgba(255, 255, 255, 0.22);
+				--todo-item-bg: rgba(255, 255, 255, 0.08);
+				--todo-item-border: rgba(255, 255, 255, 0.15);
+				--todo-item-hover: rgba(255, 255, 255, 0.14);
+			}
+
+			* {
+				box-sizing: border-box;
+				margin: 0;
+				padding: 0;
+			}
+
+			body {
+				font-family: var(--font-stack);
+				color: var(--bloom-text);
+				background: #090c10 radial-gradient(circle at 50% 0%, #172033 0%, #0a0d14 60%, #05070a 100%);
+				height: 100vh;
+				width: 100vw;
+				overflow: hidden;
+				position: relative;
+				user-select: none;
+				-webkit-font-smoothing: antialiased;
+			}
+
+			/* Ambient Desktop Wallpaper Simulation */
+			.desktop-backdrop {
+				position: absolute;
+				inset: 0;
+				background-image:
+					radial-gradient(ellipse at 20% 30%, rgba(59, 130, 246, 0.12) 0%, transparent 50%),
+					radial-gradient(ellipse at 80% 70%, rgba(236, 72, 153, 0.08) 0%, transparent 50%),
+					radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.05) 0%, transparent 60%);
+				pointer-events: none;
+				z-index: 0;
+			}
+
+			/* Grid overlay for aesthetic reference */
+			.desktop-grid {
+				position: absolute;
+				inset: 0;
+				background-size: 40px 40px;
+				background-image:
+					linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+					linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+				pointer-events: none;
+				z-index: 1;
+			}
+
+			/* Top Control Toolbar */
+			.master-toolbar {
+				position: absolute;
+				top: 14px;
+				left: 18px;
+				z-index: 1000;
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				background: rgba(15, 20, 30, 0.75);
+				backdrop-filter: blur(16px);
+				border: 1px solid rgba(255, 255, 255, 0.12);
+				border-radius: 30px;
+				padding: 6px 14px;
+				box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+			}
+
+			.brand-badge {
+				display: flex;
+				align-items: center;
+				gap: 6px;
+				font-weight: 700;
+				font-size: 13px;
+				letter-spacing: 0.8px;
+				color: #38bdf8;
+				border-right: 1px solid rgba(255, 255, 255, 0.15);
+				padding-right: 10px;
+			}
+
+			.toolbar-label {
+				font-size: 11px;
+				text-transform: uppercase;
+				letter-spacing: 0.5px;
+				color: rgba(255, 255, 255, 0.5);
+			}
+
+			.pill-btn {
+				background: rgba(255, 255, 255, 0.08);
+				border: 1px solid rgba(255, 255, 255, 0.12);
+				color: #ffffff;
+				padding: 4px 10px;
+				border-radius: 14px;
+				font-size: 11px;
+				font-weight: 500;
+				cursor: pointer;
+				transition: all 0.18s ease;
+			}
+
+			.pill-btn:hover {
+				background: rgba(255, 255, 255, 0.18);
+				border-color: rgba(255, 255, 255, 0.25);
+			}
+
+			.pill-btn.active {
+				background: var(--bloom-accent);
+				color: #ffffff;
+				border-color: var(--bloom-accent);
+				box-shadow: 0 0 10px var(--bloom-accent-soft);
+			}
+
+			/* Right Quick Links Toolbar */
+			.top-right-actions {
+				position: absolute;
+				top: 14px;
+				right: 18px;
+				z-index: 1000;
+				display: flex;
+				align-items: center;
+				gap: 8px;
+			}
+
+			/* ==========================================================================
+       CONCAVE EDGE SURFACE FLARE ARCHITECTURE (src/components/EdgeSurface.tsx)
+       ========================================================================== */
+			.flare-top-left,
+			.flare-top-right {
+				position: absolute;
+				top: 0;
+				width: 14px;
+				height: 13px;
+				background: var(--bloom-bg-expanded);
+				transition: background 0.3s ease;
+				pointer-events: none;
+			}
+
+			.flare-top-left {
+				right: 100%;
+				clip-path: path("M 14 0 C 14 0, 14 3, 11 8 C 8 13, 0 13, 0 13 L 14 13 Z");
+			}
+
+			.flare-top-right {
+				left: 100%;
+				clip-path: path("M 0 0 C 0 0, 0 3, 3 8 C 6 13, 14 13, 14 13 L 0 13 Z");
+			}
+
+			/* ==========================================================================
+       TOP NOTCH SCREEN (src/App.tsx)
+       ========================================================================== */
+			.notch-anchor {
+				position: absolute;
+				top: 0;
+				left: 50%;
+				transform: translateX(-50%);
+				z-index: 500;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+			}
+
+			.notch-pill {
+				position: relative;
+				background: var(--bloom-bg-expanded);
+				backdrop-filter: var(--surface-glass);
+				-webkit-backdrop-filter: var(--surface-glass);
+				border-bottom: 1px solid var(--bloom-border);
+				border-left: 1px solid var(--bloom-border);
+				border-right: 1px solid var(--bloom-border);
+				box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+				transition:
+					width 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+					height 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+					border-radius 0.3s ease,
+					background 0.3s ease;
+				overflow: hidden;
+				display: flex;
+				flex-direction: column;
+			}
+
+			/* Dynamic Dimensions by Mode */
+			.notch-pill[data-panel="collapsed"] {
+				width: 140px;
+				height: 36px;
+				border-radius: 0 0 18px 18px;
+			}
+
+			.notch-pill[data-panel="calendar"] {
+				width: 480px;
+				height: 275px;
+				border-radius: 0 0 26px 26px;
+			}
+
+			.notch-pill[data-panel="converter"] {
+				width: 380px;
+				height: 220px;
+				border-radius: 0 0 24px 24px;
+			}
+
+			.notch-pill[data-panel="shelf"] {
+				width: 420px;
+				height: 180px;
+				border-radius: 0 0 24px 24px;
+			}
+
+			.notch-pill[data-panel="todo"] {
+				width: 400px;
+				height: 225px;
+				border-radius: 0 0 24px 24px;
+			}
+
+			.notch-pill[data-panel="lyrics"] {
+				width: 540px;
+				height: 195px;
+				border-radius: 0 0 26px 26px;
+			}
+
+			.notch-pill[data-panel="pet"] {
+				width: 150px;
+				height: 34px;
+				border-radius: 0 0 18px 18px;
+			}
+
+			.notch-pill[data-panel="command"] {
+				width: 350px;
+				height: 250px;
+				border-radius: 0 0 24px 24px;
+			}
+
+			.notch-pill[data-panel="water"] {
+				width: 440px;
+				height: 205px;
+				border-radius: 0 0 24px 24px;
+			}
+
+			/* Panel Content Container */
+			.panel-view {
+				display: none;
+				width: 100%;
+				height: 100%;
+				padding: 10px 14px;
+				opacity: 0;
+				animation: panelFadeIn 0.22s ease forwards;
+			}
+
+			.panel-view.active-panel {
+				display: flex;
+				opacity: 1;
+			}
+
+			@keyframes panelFadeIn {
+				from {
+					opacity: 0;
+					transform: translateY(-4px);
+				}
+				to {
+					opacity: 1;
+					transform: translateY(0);
+				}
+			}
+
+			/* --- Panel 1: Collapsed Status --- */
+			.collapsed-view {
+				align-items: center;
+				justify-content: space-between;
+				padding: 0 14px;
+				cursor: pointer;
+			}
+
+			.status-side {
+				display: flex;
+				align-items: center;
+				gap: 6px;
+				font-size: 11px;
+				color: var(--bloom-text-muted);
+			}
+
+			.flip-clock {
+				font-weight: 700;
+				font-size: 13.5px;
+				letter-spacing: 0.5px;
+				color: var(--bloom-text);
+				display: flex;
+				align-items: center;
+				gap: 2px;
+			}
+
+			.battery-pill {
+				display: flex;
+				align-items: center;
+				gap: 3px;
+				font-size: 10.5px;
+				color: #34d399;
+			}
+
+			/* --- Panel 2: Calendar & Pomodoro Split --- */
+			.calendar-split {
+				flex-direction: row;
+				gap: 16px;
+				height: 100%;
+			}
+
+			.cal-left {
+				flex: 1.1;
+				border-right: 1px solid var(--bloom-border);
+				padding-right: 14px;
+				display: flex;
+				flex-direction: column;
+			}
+
+			.cal-header {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				margin-bottom: 8px;
+				font-size: 12px;
+				font-weight: 600;
+			}
+
+			.cal-grid {
+				display: grid;
+				grid-template-columns: repeat(7, 1fr);
+				gap: 3px;
+				text-align: center;
+				font-size: 10.5px;
+			}
+
+			.cal-day-head {
+				color: var(--bloom-text-muted);
+				font-weight: 600;
+				padding-bottom: 4px;
+			}
+
+			.cal-cell {
+				padding: 4px 0;
+				border-radius: 6px;
+				cursor: pointer;
+				transition: background 0.15s;
+			}
+
+			.cal-cell:hover {
+				background: var(--bloom-group-bg);
+			}
+
+			.cal-cell.today {
+				background: var(--bloom-accent);
+				color: #ffffff;
+				font-weight: 700;
+			}
+
+			.cal-right {
+				flex: 0.9;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				text-align: center;
+			}
+
+			.pomo-title {
+				font-size: 11px;
+				text-transform: uppercase;
+				letter-spacing: 0.8px;
+				color: var(--bloom-text-muted);
+				margin-bottom: 6px;
+			}
+
+			.pomo-timer {
+				font-size: 32px;
+				font-weight: 800;
+				font-family: var(--font-mono);
+				letter-spacing: -1px;
+				color: var(--bloom-text);
+				margin-bottom: 10px;
+			}
+
+			.pomo-presets {
+				display: flex;
+				gap: 6px;
+				margin-bottom: 12px;
+			}
+
+			.pomo-btn {
+				background: var(--bloom-group-bg);
+				border: 1px solid var(--bloom-border);
+				color: var(--bloom-text);
+				font-size: 10px;
+				padding: 3px 8px;
+				border-radius: 6px;
+				cursor: pointer;
+			}
+
+			.pomo-btn.active {
+				background: var(--bloom-accent);
+				color: #ffffff;
+				border-color: var(--bloom-accent);
+			}
+
+			.pomo-actions {
+				display: flex;
+				gap: 8px;
+			}
+
+			.action-btn-primary {
+				background: var(--bloom-accent);
+				color: #fff;
+				border: none;
+				padding: 6px 16px;
+				border-radius: 12px;
+				font-size: 12px;
+				font-weight: 600;
+				cursor: pointer;
+				display: flex;
+				align-items: center;
+				gap: 5px;
+			}
+
+			/* --- Panel 3: File Converter --- */
+			.converter-view {
+				flex-direction: column;
+				gap: 10px;
+			}
+
+			.drop-zone {
+				border: 1.5px dashed var(--bloom-border);
+				border-radius: 14px;
+				padding: 16px;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				text-align: center;
+				cursor: pointer;
+				background: var(--bloom-group-bg);
+				transition: all 0.2s ease;
+			}
+
+			.drop-zone:hover {
+				border-color: var(--bloom-accent);
+				background: var(--bloom-accent-soft);
+			}
+
+			.drop-icon {
+				font-size: 26px;
+				margin-bottom: 6px;
+				color: var(--bloom-accent);
+			}
+
+			.drop-main-text {
+				font-size: 12.5px;
+				font-weight: 600;
+			}
+
+			.drop-sub-text {
+				font-size: 10.5px;
+				color: var(--bloom-text-muted);
+			}
+
+			.target-format-pills {
+				display: flex;
+				gap: 8px;
+				justify-content: center;
+			}
+
+			.format-card {
+				background: var(--bloom-group-bg);
+				border: 1px solid var(--bloom-border);
+				padding: 6px 12px;
+				border-radius: 10px;
+				font-size: 11px;
+				display: flex;
+				align-items: center;
+				gap: 6px;
+				cursor: pointer;
+				transition: 0.15s;
+			}
+
+			.format-card:hover {
+				border-color: var(--bloom-accent);
+				color: var(--bloom-accent);
+			}
+
+			/* --- Panel 4: Drop Shelf --- */
+			.shelf-view {
+				flex-direction: column;
+				gap: 8px;
+			}
+
+			.shelf-header {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				font-size: 12px;
+				font-weight: 600;
+			}
+
+			.shelf-items-row {
+				display: flex;
+				gap: 10px;
+				overflow-x: auto;
+				padding: 6px 2px;
+			}
+
+			.shelf-tile {
+				width: 64px;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 4px;
+				cursor: pointer;
+			}
+
+			.shelf-thumb {
+				width: 52px;
+				height: 52px;
+				border-radius: 10px;
+				background: var(--bloom-group-bg);
+				border: 1px solid var(--bloom-border);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-size: 20px;
+				position: relative;
+			}
+
+			.shelf-close-x {
+				position: absolute;
+				top: -4px;
+				right: -4px;
+				width: 14px;
+				height: 14px;
+				border-radius: 50%;
+				background: #ef4444;
+				color: #fff;
+				font-size: 9px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+
+			.shelf-name {
+				font-size: 9.5px;
+				color: var(--bloom-text-muted);
+				text-overflow: ellipsis;
+				overflow: hidden;
+				white-space: nowrap;
+				width: 100%;
+				text-align: center;
+			}
+
+			/* --- Panel 5: Todo Checklist --- */
+			.todo-view {
+				flex-direction: column;
+				gap: 8px;
+			}
+
+			.todo-header {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+			}
+
+			.todo-title {
+				font-size: 13px;
+				font-weight: 700;
+			}
+
+			.todo-done-badge {
+				font-size: 11px;
+				background: var(--bloom-accent-soft);
+				color: var(--bloom-accent);
+				padding: 2px 8px;
+				border-radius: 10px;
+				font-weight: 600;
+			}
+
+			.todo-list-scroll {
+				display: flex;
+				flex-direction: column;
+				gap: 6px;
+				overflow-y: auto;
+				max-height: 140px;
+				padding-right: 4px;
+			}
+
+			.todo-row {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				background: var(--todo-item-bg);
+				border: 1px solid var(--todo-item-border);
+				padding: 7px 10px;
+				border-radius: 10px;
+				font-size: 11.5px;
+				cursor: pointer;
+				transition: background 0.15s;
+			}
+
+			.todo-row:hover {
+				background: var(--todo-item-hover);
+			}
+
+			.todo-check {
+				width: 16px;
+				height: 16px;
+				border-radius: 50%;
+				border: 1.5px solid var(--bloom-text-muted);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-size: 10px;
+			}
+
+			.todo-row.completed .todo-check {
+				background: var(--bloom-accent);
+				border-color: var(--bloom-accent);
+				color: #fff;
+			}
+
+			.todo-row.completed .todo-text {
+				text-decoration: line-through;
+				opacity: 0.5;
+			}
+
+			/* --- Panel 6: Synced Lyrics --- */
+			.lyrics-view {
+				flex-direction: row;
+				gap: 16px;
+				align-items: center;
+			}
+
+			.lyrics-meta {
+				width: 160px;
+				display: flex;
+				flex-direction: column;
+				gap: 6px;
+				border-right: 1px solid var(--bloom-border);
+				padding-right: 14px;
+			}
+
+			.album-art-box {
+				width: 48px;
+				height: 48px;
+				border-radius: 10px;
+				background: linear-gradient(135deg, #ec4899, #8b5cf6);
+				box-shadow: 0 4px 12px rgba(236, 72, 153, 0.4);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-size: 20px;
+			}
+
+			.song-title {
+				font-size: 12.5px;
+				font-weight: 700;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+
+			.song-artist {
+				font-size: 10.5px;
+				color: var(--bloom-text-muted);
+			}
+
+			.lyrics-roller {
+				flex: 1;
+				display: flex;
+				flex-direction: column;
+				gap: 8px;
+				text-align: left;
+			}
+
+			.lyric-line {
+				font-size: 12px;
+				color: var(--bloom-text-muted);
+				transition: all 0.2s;
+			}
+
+			.lyric-line.active {
+				font-size: 14.5px;
+				font-weight: 700;
+				color: var(--bloom-text);
+				text-shadow: 0 0 12px var(--bloom-accent);
+			}
+
+			/* --- Panel 7: Pet Mode (Mascot Eyes Prototype) --- */
+			.pet-view {
+				align-items: center;
+				justify-content: center;
+				height: 100%;
+				padding: 0;
+			}
+
+			.legacy-mascot-container {
+				position: relative;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				width: 80px;
+				height: 24px;
+			}
+
+			.legacy-mascot-ambient {
+				position: absolute;
+				width: 70px;
+				height: 18px;
+				border-radius: 50%;
+				background: radial-gradient(
+					ellipse at center,
+					rgba(64, 150, 255, 0.25) 0%,
+					transparent 70%
+				);
+				filter: blur(5px);
+			}
+
+			.legacy-mascot-eyes {
+				display: flex;
+				gap: 16px;
+				z-index: 2;
+			}
+
+			.legacy-eye {
+				width: 8.5px;
+				height: 12.5px;
+				border-radius: 50%;
+				background: #ffffff;
+				box-shadow:
+					0 0 7px 2px rgba(120, 195, 255, 0.75),
+					0 0 15px 4px rgba(60, 140, 255, 0.3);
+				animation: legacyBlink 4.2s infinite ease-in-out;
+			}
+
+			@keyframes legacyBlink {
+				0%,
+				91%,
+				100% {
+					transform: scaleY(1);
+				}
+				95% {
+					transform: scaleY(0.12);
+				}
+			}
+
+			/* --- Panel 8: Wi-Fi / Command Center --- */
+			.command-view {
+				flex-direction: column;
+				gap: 10px;
+			}
+
+			.quick-tiles-grid {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 8px;
+			}
+
+			.quick-pill-card {
+				background: var(--bloom-group-bg);
+				border: 1px solid var(--bloom-border);
+				border-radius: 12px;
+				padding: 10px;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				cursor: pointer;
+			}
+
+			.quick-pill-card.on {
+				background: var(--bloom-accent-soft);
+				border-color: var(--bloom-accent);
+			}
+
+			.quick-info {
+				display: flex;
+				flex-direction: column;
+				gap: 2px;
+			}
+
+			.quick-label {
+				font-size: 11.5px;
+				font-weight: 600;
+			}
+
+			.quick-sub {
+				font-size: 9.5px;
+				color: var(--bloom-text-muted);
+			}
+
+			/* Sliders in Command Center */
+			.slider-row {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				background: var(--bloom-group-bg);
+				border: 1px solid var(--bloom-border);
+				border-radius: 12px;
+				padding: 8px 12px;
+			}
+
+			.slider-input {
+				flex: 1;
+				accent-color: var(--bloom-accent);
+				height: 4px;
+			}
+
+			/* --- Panel 9: Water Reminder --- */
+			.water-view {
+				flex-direction: row;
+				gap: 18px;
+				align-items: center;
+				height: 100%;
+			}
+
+			.water-donut-container {
+				position: relative;
+				width: 92px;
+				height: 92px;
+			}
+
+			.water-svg-ring {
+				transform: rotate(-90deg);
+				width: 100%;
+				height: 100%;
+			}
+
+			.water-ring-bg {
+				stroke: var(--water-track-color);
+				stroke-width: 9;
+				fill: none;
+			}
+
+			.water-ring-fill {
+				stroke: #38bdf8;
+				stroke-width: 9;
+				stroke-linecap: round;
+				fill: none;
+				stroke-dasharray: 245;
+				stroke-dashoffset: 80;
+				transition: stroke-dashoffset 0.4s ease;
+			}
+
+			.water-donut-text {
+				position: absolute;
+				inset: 0;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				font-size: 13px;
+				font-weight: 700;
+			}
+
+			.water-details {
+				flex: 1;
+				display: flex;
+				flex-direction: column;
+				gap: 8px;
+			}
+
+			.water-goal-headline {
+				font-size: 13px;
+				font-weight: 700;
+			}
+
+			.water-sub-label {
+				font-size: 11px;
+				color: var(--bloom-text-muted);
+			}
+
+			.water-actions-row {
+				display: flex;
+				gap: 8px;
+			}
+
+			/* ==========================================================================
+       FULLSCREEN OVERLAY HUDS (src/Overlay.tsx)
+       ========================================================================== */
+			.overlay-volume-hud {
+				position: fixed;
+				left: 0;
+				top: 50%;
+				transform: translateY(-50%);
+				width: 42px;
+				height: 196px;
+				background: var(--bloom-bg-expanded);
+				backdrop-filter: var(--surface-glass);
+				-webkit-backdrop-filter: var(--surface-glass);
+				border-radius: 0 18px 18px 0;
+				border: 1px solid var(--bloom-border);
+				border-left: none;
+				box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: space-between;
+				padding: 12px 6px;
+				z-index: 600;
+			}
+
+			/* Left flare */
+			.flare-vol-top,
+			.flare-vol-bottom {
+				position: absolute;
+				left: 0;
+				width: 13px;
+				height: 14px;
+				background: var(--bloom-bg-expanded);
+				pointer-events: none;
+			}
+			.flare-vol-top {
+				bottom: 100%;
+				clip-path: path("M 0 14 C 0 14, 3 14, 8 11 C 13 8, 13 0, 13 0 L 0 0 Z");
+			}
+			.flare-vol-bottom {
+				top: 100%;
+				clip-path: path("M 0 0 C 0 0, 3 0, 8 3 C 13 6, 13 14, 13 14 L 0 14 Z");
+			}
+
+			.overlay-brightness-hud {
+				position: fixed;
+				right: 0;
+				top: 50%;
+				transform: translateY(-50%);
+				width: 42px;
+				height: 196px;
+				background: var(--bloom-bg-expanded);
+				backdrop-filter: var(--surface-glass);
+				-webkit-backdrop-filter: var(--surface-glass);
+				border-radius: 18px 0 0 18px;
+				border: 1px solid var(--bloom-border);
+				border-right: none;
+				box-shadow: -4px 0 24px rgba(0, 0, 0, 0.4);
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: space-between;
+				padding: 12px 6px;
+				z-index: 600;
+			}
+
+			.flare-bri-top,
+			.flare-bri-bottom {
+				position: absolute;
+				right: 0;
+				width: 13px;
+				height: 14px;
+				background: var(--bloom-bg-expanded);
+				pointer-events: none;
+			}
+			.flare-bri-top {
+				bottom: 100%;
+				clip-path: path("M 13 14 C 13 14, 10 14, 5 11 C 0 8, 0 0, 0 0 L 13 0 Z");
+			}
+			.flare-bri-bottom {
+				top: 100%;
+				clip-path: path("M 13 0 C 13 0, 10 0, 5 3 C 0 6, 0 14, 0 14 L 13 14 Z");
+			}
+
+			.vertical-hud-track {
+				width: 10px;
+				flex: 1;
+				margin: 10px 0;
+				background: rgba(255, 255, 255, 0.16);
+				border-radius: 10px;
+				position: relative;
+				overflow: hidden;
+				cursor: pointer;
+			}
+
+			.vertical-hud-fill {
+				position: absolute;
+				bottom: 0;
+				left: 0;
+				width: 100%;
+				background: #ffffff;
+				border-radius: 10px;
+				transition: height 0.12s ease;
+			}
+
+			.hud-icon {
+				font-size: 16px;
+				color: var(--bloom-text);
+				transition: transform 0.2s ease;
+			}
+
+			.hud-percent-label {
+				font-size: 10px;
+				font-weight: 700;
+				color: var(--bloom-text);
+			}
+
+			/* ==========================================================================
+       BOTTOM DOCK (src/Dock.tsx)
+       ========================================================================== */
+			.dock-container {
+				position: fixed;
+				bottom: 0;
+				left: 50%;
+				transform: translateX(-50%);
+				z-index: 500;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+			}
+
+			.dock-pill {
+				position: relative;
+				background: var(--bloom-bg-expanded);
+				backdrop-filter: var(--surface-glass);
+				-webkit-backdrop-filter: var(--surface-glass);
+				border-top: 1px solid var(--bloom-border);
+				border-left: 1px solid var(--bloom-border);
+				border-right: 1px solid var(--bloom-border);
+				border-radius: 18px 18px 0 0;
+				box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.4);
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				padding: 8px 14px 6px;
+			}
+
+			.dock-flare-left,
+			.dock-flare-right {
+				position: absolute;
+				bottom: 0;
+				width: 14px;
+				height: 13px;
+				background: var(--bloom-bg-expanded);
+				pointer-events: none;
+			}
+
+			.dock-flare-left {
+				right: 100%;
+				clip-path: path("M 14 13 C 14 13, 14 10, 11 5 C 8 0, 0 0, 0 0 L 14 0 Z");
+			}
+
+			.dock-flare-right {
+				left: 100%;
+				clip-path: path("M 0 13 C 0 13, 0 10, 3 5 C 6 0, 14 0, 14 0 L 0 0 Z");
+			}
+
+			.dock-item {
+				position: relative;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				cursor: pointer;
+				transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+			}
+
+			.dock-item:hover {
+				transform: translateY(-5px) scale(1.08);
+			}
+
+			.dock-icon-box {
+				width: 36px;
+				height: 36px;
+				border-radius: 11px;
+				background: linear-gradient(
+					135deg,
+					rgba(255, 255, 255, 0.18) 0%,
+					rgba(255, 255, 255, 0.05) 100%
+				);
+				border: 1px solid rgba(255, 255, 255, 0.15);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-size: 18px;
+			}
+
+			.running-dots {
+				display: flex;
+				gap: 2.5px;
+				margin-top: 3px;
+				height: 4px;
+			}
+
+			.running-dot {
+				width: 3.5px;
+				height: 3.5px;
+				border-radius: 50%;
+				background: #ffffff;
+				opacity: 0.9;
+			}
+
+			.dock-divider {
+				width: 1px;
+				height: 26px;
+				background: var(--bloom-border);
+			}
+
+			/* Window Preview Tooltip */
+			.dock-preview-tooltip {
+				position: absolute;
+				bottom: calc(100% + 14px);
+				background: rgba(15, 20, 30, 0.92);
+				backdrop-filter: blur(20px);
+				border: 1px solid var(--bloom-border);
+				border-radius: 12px;
+				padding: 8px;
+				box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+				display: none;
+				flex-direction: column;
+				gap: 6px;
+				width: 180px;
+				pointer-events: none;
+				animation: previewPop 0.18s ease forwards;
+			}
+
+			.dock-item:hover .dock-preview-tooltip {
+				display: flex;
+			}
+
+			@keyframes previewPop {
+				from {
+					opacity: 0;
+					transform: translateY(6px);
+				}
+				to {
+					opacity: 1;
+					transform: translateY(0);
+				}
+			}
+
+			.preview-header {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				font-size: 10px;
+				font-weight: 600;
+			}
+
+			.preview-thumb-img {
+				width: 100%;
+				height: 85px;
+				border-radius: 6px;
+				background: #1e293b;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-size: 10px;
+				color: rgba(255, 255, 255, 0.4);
+				border: 1px solid rgba(255, 255, 255, 0.08);
+			}
+
+			/* ==========================================================================
+       SETTINGS WINDOW (src/Settings.tsx)
+       ========================================================================== */
+			.settings-window {
+				position: absolute;
+				top: 50%;
+				left: 50%;
+				transform: translate(-50%, -50%);
+				width: 620px;
+				height: 480px;
+				background: rgba(20, 25, 36, 0.88);
+				backdrop-filter: blur(35px) saturate(200%);
+				-webkit-backdrop-filter: blur(35px) saturate(200%);
+				border: 1px solid var(--bloom-border);
+				border-radius: 14px;
+				box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+				display: flex;
+				flex-direction: column;
+				z-index: 800;
+				overflow: hidden;
+				transition:
+					opacity 0.25s,
+					transform 0.25s;
+			}
+
+			.settings-window.hidden-window {
+				opacity: 0;
+				pointer-events: none;
+				transform: translate(-50%, -46%) scale(0.96);
+			}
+
+			.settings-titlebar {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				padding: 12px 18px;
+				border-bottom: 1px solid var(--bloom-border);
+				background: rgba(255, 255, 255, 0.02);
+			}
+
+			.settings-title {
+				font-size: 12px;
+				font-weight: 700;
+				letter-spacing: 0.8px;
+				text-transform: uppercase;
+				color: var(--bloom-text-muted);
+			}
+
+			.close-circle-btn {
+				width: 18px;
+				height: 18px;
+				border-radius: 50%;
+				background: rgba(255, 255, 255, 0.12);
+				border: none;
+				color: var(--bloom-text);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-size: 10px;
+				cursor: pointer;
+			}
+
+			.close-circle-btn:hover {
+				background: #ef4444;
+				color: #fff;
+			}
+
+			.settings-body {
+				display: flex;
+				flex: 1;
+				overflow: hidden;
+			}
+
+			.settings-sidebar {
+				width: 170px;
+				border-right: 1px solid var(--bloom-border);
+				padding: 12px 8px;
+				display: flex;
+				flex-direction: column;
+				gap: 4px;
+				background: rgba(0, 0, 0, 0.15);
+			}
+
+			.settings-tab-btn {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				padding: 8px 12px;
+				border-radius: 8px;
+				font-size: 12.5px;
+				font-weight: 500;
+				color: var(--bloom-text-muted);
+				border: none;
+				background: transparent;
+				cursor: pointer;
+				text-align: left;
+				transition: all 0.15s;
+			}
+
+			.settings-tab-btn:hover {
+				background: rgba(255, 255, 255, 0.05);
+				color: var(--bloom-text);
+			}
+
+			.settings-tab-btn.active {
+				background: var(--bloom-accent);
+				color: #ffffff;
+				font-weight: 600;
+			}
+
+			.settings-content-area {
+				flex: 1;
+				padding: 18px;
+				overflow-y: auto;
+				display: flex;
+				flex-direction: column;
+				gap: 16px;
+			}
+
+			.setting-group {
+				background: var(--bloom-group-bg);
+				border: 1px solid var(--bloom-border);
+				border-radius: 12px;
+				padding: 12px 14px;
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+			}
+
+			.setting-row {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+			}
+
+			.setting-meta {
+				display: flex;
+				flex-direction: column;
+				gap: 2px;
+			}
+
+			.setting-name {
+				font-size: 12.5px;
+				font-weight: 600;
+			}
+
+			.setting-desc {
+				font-size: 10.5px;
+				color: var(--bloom-text-muted);
+			}
+
+			/* iOS Toggle Switch */
+			.ios-switch {
+				position: relative;
+				width: 42px;
+				height: 24px;
+				cursor: pointer;
+			}
+
+			.ios-switch input {
+				opacity: 0;
+				width: 0;
+				height: 0;
+			}
+
+			.ios-slider {
+				position: absolute;
+				inset: 0;
+				background: rgba(255, 255, 255, 0.18);
+				border-radius: 24px;
+				transition: 0.25s;
+			}
+
+			.ios-slider:before {
+				position: absolute;
+				content: "";
+				height: 18px;
+				width: 18px;
+				left: 3px;
+				bottom: 3px;
+				background-color: white;
+				border-radius: 50%;
+				transition: 0.25s;
+				box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+			}
+
+			.ios-switch input:checked + .ios-slider {
+				background: #34c759;
+			}
+
+			.ios-switch input:checked + .ios-slider:before {
+				transform: translateX(18px);
+			}
+
+			/* Bottom Status Legend */
+			.bottom-legend {
+				position: absolute;
+				bottom: 65px;
+				left: 18px;
+				background: rgba(10, 15, 24, 0.8);
+				border: 1px solid var(--bloom-border);
+				border-radius: 12px;
+				padding: 8px 14px;
+				font-size: 11px;
+				color: var(--bloom-text-muted);
+				display: flex;
+				gap: 14px;
+				z-index: 200;
+			}
+
+			.legend-item {
+				display: flex;
+				align-items: center;
+				gap: 5px;
+			}
+		</style>
+	</head>
+	<body>
+		<!-- Ambient Backdrop & Engineering Grid -->
+		<div class="desktop-backdrop"></div>
+		<div class="desktop-grid"></div>
+
+		<!-- Master Interactive Toolbar -->
+		<div class="master-toolbar">
+			<div class="brand-badge">
+				<svg
+					width="14"
+					height="14"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2.5"
+				>
+					<polygon
+						points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+					></polygon>
+				</svg>
+				YUKI UI REPLICA
+			</div>
+
+			<span class="toolbar-label">Panel:</span>
+			<button class="pill-btn active" onclick="switchPanel('collapsed')">Collapsed</button>
+			<button class="pill-btn" onclick="switchPanel('calendar')">Calendar/Timer</button>
+			<button class="pill-btn" onclick="switchPanel('converter')">Converter</button>
+			<button class="pill-btn" onclick="switchPanel('shelf')">Shelf</button>
+			<button class="pill-btn" onclick="switchPanel('todo')">Todo</button>
+			<button class="pill-btn" onclick="switchPanel('lyrics')">Lyrics</button>
+			<button class="pill-btn" onclick="switchPanel('pet')">Pet (Eyes)</button>
+			<button class="pill-btn" onclick="switchPanel('command')">Command</button>
+			<button class="pill-btn" onclick="switchPanel('water')">Water</button>
+
+			<div
+				style="width: 1px; height: 16px; background: rgba(255, 255, 255, 0.15); margin: 0 4px"
+			></div>
+
+			<span class="toolbar-label">Theme:</span>
+			<button class="pill-btn active" id="btn-theme-dark" onclick="setTheme('dark')">Dark</button>
+			<button class="pill-btn" id="btn-theme-pink" onclick="setTheme('pink')">Pink</button>
+			<button class="pill-btn" id="btn-theme-light" onclick="setTheme('light')">Light</button>
+			<button class="pill-btn" id="btn-theme-custom" onclick="setTheme('custom')">Custom</button>
+		</div>
+
+		<div class="top-right-actions">
+			<button class="pill-btn" onclick="toggleSettingsWindow()">
+				⚙️ Toggle Settings (620x480)
+			</button>
+			<button class="pill-btn" onclick="toggleHUDs()">🔊 Toggle HUDs</button>
+		</div>
+
+		<!-- ==========================================================================
+       TOP NOTCH SCREEN COMPONENT (src/App.tsx)
+       ========================================================================== -->
+		<div class="notch-anchor">
+			<div class="notch-pill" id="main-notch-pill" data-panel="collapsed">
+				<!-- Concave Flares anchoring to screen top -->
+				<div class="flare-top-left"></div>
+				<div class="flare-top-right"></div>
+
+				<!-- 1. Collapsed View -->
+				<div
+					class="panel-view collapsed-view active-panel"
+					id="panel-collapsed"
+					onclick="switchPanel('calendar')"
+				>
+					<div class="status-side">
+						<span style="color: #38bdf8">⚡</span>
+						<span class="battery-pill">98%</span>
+					</div>
+					<div class="flip-clock" id="notch-clock">10:42 AM</div>
+					<div class="status-side">
+						<span>💧 0.5L</span>
+					</div>
+				</div>
+
+				<!-- 2. Calendar & Timer View -->
+				<div class="panel-view calendar-split" id="panel-calendar">
+					<div class="cal-left">
+						<div class="cal-header">
+							<span>October 2026</span>
+							<span style="color: var(--bloom-accent); font-size: 11px">Today</span>
+						</div>
+						<div class="cal-grid">
+							<div class="cal-day-head">M</div>
+							<div class="cal-day-head">T</div>
+							<div class="cal-day-head">W</div>
+							<div class="cal-day-head">T</div>
+							<div class="cal-day-head">F</div>
+							<div class="cal-day-head">S</div>
+							<div class="cal-day-head">S</div>
+							<div class="cal-cell" style="opacity: 0.3">28</div>
+							<div class="cal-cell" style="opacity: 0.3">29</div>
+							<div class="cal-cell" style="opacity: 0.3">30</div>
+							<div class="cal-cell">1</div>
+							<div class="cal-cell">2</div>
+							<div class="cal-cell">3</div>
+							<div class="cal-cell">4</div>
+							<div class="cal-cell">5</div>
+							<div class="cal-cell">6</div>
+							<div class="cal-cell">7</div>
+							<div class="cal-cell">8</div>
+							<div class="cal-cell">9</div>
+							<div class="cal-cell">10</div>
+							<div class="cal-cell">11</div>
+							<div class="cal-cell">12</div>
+							<div class="cal-cell">13</div>
+							<div class="cal-cell">14</div>
+							<div class="cal-cell">15</div>
+							<div class="cal-cell">16</div>
+							<div class="cal-cell">17</div>
+							<div class="cal-cell">18</div>
+							<div class="cal-cell">19</div>
+							<div class="cal-cell">20</div>
+							<div class="cal-cell">21</div>
+							<div class="cal-cell">22</div>
+							<div class="cal-cell">23</div>
+							<div class="cal-cell">24</div>
+							<div class="cal-cell">25</div>
+							<div class="cal-cell">26</div>
+							<div class="cal-cell">27</div>
+							<div class="cal-cell">28</div>
+							<div class="cal-cell">29</div>
+							<div class="cal-cell">30</div>
+							<div class="cal-cell today">31</div>
+						</div>
+					</div>
+					<div class="cal-right">
+						<div class="pomo-title">Deep Work Pomodoro</div>
+						<div class="pomo-timer" id="pomo-digits">25:00</div>
+						<div class="pomo-presets">
+							<button class="pomo-btn" onclick="setPomoTime(5)">5m</button>
+							<button class="pomo-btn" onclick="setPomoTime(15)">15m</button>
+							<button class="pomo-btn active" onclick="setPomoTime(25)">25m</button>
+							<button class="pomo-btn" onclick="setPomoTime(50)">50m</button>
+						</div>
+						<div class="pomo-actions">
+							<button class="action-btn-primary" id="pomo-toggle-btn" onclick="togglePomodoro()">
+								<span>▶</span> Start Focus
+							</button>
+						</div>
+					</div>
+				</div>
+
+				<!-- 3. Offline File Converter View -->
+				<div class="panel-view converter-view" id="panel-converter">
+					<div class="drop-zone" onclick="simulateDrop()">
+						<div class="drop-icon">📥</div>
+						<div class="drop-main-text" id="conv-status-text">
+							Drop files here or click to browse
+						</div>
+						<div class="drop-sub-text">Offline · High-Fidelity · Word & PDF Native</div>
+					</div>
+					<div class="target-format-pills">
+						<div class="format-card" onclick="alert('Converting to Word (.docx)...')">
+							📄 To Word (.docx)
+						</div>
+						<div class="format-card" onclick="alert('Converting to PDF (.pdf)...')">
+							📑 To PDF (.pdf)
+						</div>
+						<div class="format-card" onclick="alert('Converting to Markdown (.md)...')">
+							📝 To Markdown (.md)
+						</div>
+					</div>
+				</div>
+
+				<!-- 4. Shelf View -->
+				<div class="panel-view shelf-view" id="panel-shelf">
+					<div class="shelf-header">
+						<span>Drop Shelf (5 items stashed)</span>
+						<button class="pomo-btn" onclick="alert('Cleared Shelf items')">Delete All</button>
+					</div>
+					<div class="shelf-items-row">
+						<div class="shelf-tile">
+							<div class="shelf-thumb">
+								📄
+								<div class="shelf-close-x">×</div>
+							</div>
+							<div class="shelf-name">Thesis_Ch3.docx</div>
+						</div>
+						<div class="shelf-tile">
+							<div class="shelf-thumb">
+								📊
+								<div class="shelf-close-x">×</div>
+							</div>
+							<div class="shelf-name">Data_Result.xlsx</div>
+						</div>
+						<div class="shelf-tile">
+							<div class="shelf-thumb">
+								📑
+								<div class="shelf-close-x">×</div>
+							</div>
+							<div class="shelf-name">Paper_Draft.pdf</div>
+						</div>
+						<div class="shelf-tile">
+							<div class="shelf-thumb">
+								🖼️
+								<div class="shelf-close-x">×</div>
+							</div>
+							<div class="shelf-name">Figure_1.png</div>
+						</div>
+						<div class="shelf-tile">
+							<div class="shelf-thumb">
+								📜
+								<div class="shelf-close-x">×</div>
+							</div>
+							<div class="shelf-name">Notes.txt</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- 5. Todo Checklist View -->
+				<div class="panel-view todo-view" id="panel-todo">
+					<div class="todo-header">
+						<div class="todo-title">To do List</div>
+						<div class="todo-done-badge" id="todo-badge">2 / 3 Tasks Done Today</div>
+					</div>
+					<div class="todo-list-scroll">
+						<div class="todo-row completed" onclick="toggleTask(this)">
+							<div class="todo-check">✓</div>
+							<div class="todo-text">Kerja tugas 3 STQA</div>
+						</div>
+						<div class="todo-row completed" onclick="toggleTask(this)">
+							<div class="todo-check">✓</div>
+							<div class="todo-text">Lanjut desain + rebranding notch</div>
+						</div>
+						<div class="todo-row" onclick="toggleTask(this)">
+							<div class="todo-check"></div>
+							<div class="todo-text">Review research papers on PDF conversion</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- 6. Synced Lyrics View -->
+				<div class="panel-view lyrics-view" id="panel-lyrics">
+					<div class="lyrics-meta">
+						<div style="display: flex; gap: 8px; align-items: center">
+							<div class="album-art-box">🎵</div>
+							<div>
+								<div class="song-title">Stay With Me</div>
+								<div class="song-artist">Miki Matsubara</div>
+							</div>
+						</div>
+						<div style="font-size: 10px; color: var(--bloom-text-muted)">
+							Synced at 01:24 · ±0.2s
+						</div>
+					</div>
+					<div class="lyrics-roller">
+						<div class="lyric-line">Mayonaka no doa o tataki</div>
+						<div class="lyric-line active">Kaeranaide to naita</div>
+						<div class="lyric-line">Ano kisetsu ga ima me no mae</div>
+					</div>
+				</div>
+
+				<!-- 7. Pet Mode View (Legacy Prototype) -->
+				<div class="panel-view pet-view" id="panel-pet">
+					<div class="legacy-mascot-container">
+						<div class="legacy-mascot-ambient"></div>
+						<div class="legacy-mascot-eyes">
+							<div class="legacy-eye"></div>
+							<div class="legacy-eye"></div>
+						</div>
+					</div>
+				</div>
+
+				<!-- 8. Command Center View -->
+				<div class="panel-view command-view" id="panel-command">
+					<div class="quick-tiles-grid">
+						<div class="quick-pill-card on" onclick="this.classList.toggle('on')">
+							<div class="quick-info">
+								<span class="quick-label">Wi-Fi</span>
+								<span class="quick-sub">Lab_Student_5G</span>
+							</div>
+							<span>📶</span>
+						</div>
+						<div class="quick-pill-card on" onclick="this.classList.toggle('on')">
+							<div class="quick-info">
+								<span class="quick-label">Bluetooth</span>
+								<span class="quick-sub">Sony WH-1000XM4</span>
+							</div>
+							<span>🎧</span>
+						</div>
+					</div>
+					<div class="slider-row">
+						<span>🔊</span>
+						<input
+							type="range"
+							class="slider-input"
+							min="0"
+							max="100"
+							value="78"
+							oninput="updateMasterVolume(this.value)"
+						/>
+						<span style="font-size: 11px; font-weight: 600" id="cmd-vol-num">78%</span>
+					</div>
+					<div class="slider-row">
+						<span>☀️</span>
+						<input
+							type="range"
+							class="slider-input"
+							min="0"
+							max="100"
+							value="85"
+							oninput="updateMasterBrightness(this.value)"
+						/>
+						<span style="font-size: 11px; font-weight: 600" id="cmd-bri-num">85%</span>
+					</div>
+				</div>
+
+				<!-- 9. Water Reminder View -->
+				<div class="panel-view water-view" id="panel-water">
+					<div class="water-donut-container">
+						<svg class="water-svg-ring" viewBox="0 0 100 100">
+							<circle class="water-ring-bg" cx="50" cy="50" r="39"></circle>
+							<circle
+								class="water-ring-fill"
+								id="water-fill-circle"
+								cx="50"
+								cy="50"
+								r="39"
+							></circle>
+						</svg>
+						<div class="water-donut-text">
+							<span id="water-val-disp">0.5</span>
+							<span style="font-size: 9px; color: var(--bloom-text-muted)">/ 2.0 L</span>
+						</div>
+					</div>
+					<div class="water-details">
+						<div class="water-goal-headline">Target Air 2.0 Liter</div>
+						<div class="water-sub-label" id="water-remaining-label">
+							1500 ml lagi untuk capai target
+						</div>
+						<div class="water-actions-row">
+							<button class="action-btn-primary" onclick="addWater(500)">+500 ml</button>
+							<button class="pomo-btn" onclick="resetWater()">Reset</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ==========================================================================
+       LEFT & RIGHT OVERLAY HUDS (src/Overlay.tsx)
+       ========================================================================== -->
+		<div class="overlay-volume-hud" id="vol-hud">
+			<div class="flare-vol-top"></div>
+			<div class="flare-vol-bottom"></div>
+			<div class="hud-icon">🔊</div>
+			<div class="vertical-hud-track" onclick="clickVolumeHUD(event)">
+				<div class="vertical-hud-fill" id="vol-hud-fill" style="height: 78%"></div>
+			</div>
+			<div class="hud-percent-label" id="vol-hud-label">78%</div>
+		</div>
+
+		<div class="overlay-brightness-hud" id="bri-hud">
+			<div class="flare-bri-top"></div>
+			<div class="flare-bri-bottom"></div>
+			<div class="hud-icon" id="sun-rotate-icon">☀️</div>
+			<div class="vertical-hud-track" onclick="clickBrightnessHUD(event)">
+				<div class="vertical-hud-fill" id="bri-hud-fill" style="height: 85%"></div>
+			</div>
+			<div class="hud-percent-label" id="bri-hud-label">85%</div>
+		</div>
+
+		<!-- ==========================================================================
+       BOTTOM DOCK COMPONENT (src/Dock.tsx)
+       ========================================================================== -->
+		<div class="dock-container">
+			<div class="dock-pill">
+				<!-- Concave bottom flares -->
+				<div class="dock-flare-left"></div>
+				<div class="dock-flare-right"></div>
+
+				<!-- Dock Items -->
+				<div class="dock-item">
+					<div class="dock-icon-box" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8)">
+						📁
+					</div>
+					<div class="running-dots"><div class="running-dot"></div></div>
+					<div class="dock-preview-tooltip">
+						<div class="preview-header">
+							<span>Explorer</span>
+							<span style="color: #ef4444">×</span>
+						</div>
+						<div class="preview-thumb-img">Documents / Proyek</div>
+					</div>
+				</div>
+
+				<div class="dock-item">
+					<div class="dock-icon-box" style="background: linear-gradient(135deg, #10b981, #059669)">
+						🌐
+					</div>
+					<div class="running-dots">
+						<div class="running-dot"></div>
+						<div class="running-dot"></div>
+					</div>
+					<div class="dock-preview-tooltip">
+						<div class="preview-header">
+							<span>Browser (Chrome)</span>
+							<span style="color: #ef4444">×</span>
+						</div>
+						<div class="preview-thumb-img">LMS Student Portal</div>
+					</div>
+				</div>
+
+				<div class="dock-item">
+					<div class="dock-icon-box" style="background: linear-gradient(135deg, #6366f1, #4338ca)">
+						💻
+					</div>
+					<div class="running-dots"><div class="running-dot"></div></div>
+					<div class="dock-preview-tooltip">
+						<div class="preview-header">
+							<span>VS Code</span>
+							<span style="color: #ef4444">×</span>
+						</div>
+						<div class="preview-thumb-img">YUKI — src/App.tsx</div>
+					</div>
+				</div>
+
+				<div class="dock-item">
+					<div class="dock-icon-box" style="background: linear-gradient(135deg, #2563eb, #1e40af)">
+						📝
+					</div>
+					<div class="running-dots"><div class="running-dot"></div></div>
+					<div class="dock-preview-tooltip">
+						<div class="preview-header">
+							<span>Microsoft Word</span>
+							<span style="color: #ef4444">×</span>
+						</div>
+						<div class="preview-thumb-img">Draft_Laporan_STQA.docx</div>
+					</div>
+				</div>
+
+				<div class="dock-item">
+					<div class="dock-icon-box" style="background: linear-gradient(135deg, #22c55e, #15803d)">
+						🎧
+					</div>
+					<div class="running-dots"><div class="running-dot"></div></div>
+					<div class="dock-preview-tooltip">
+						<div class="preview-header">
+							<span>Spotify</span>
+							<span style="color: #ef4444">×</span>
+						</div>
+						<div class="preview-thumb-img">Lofi Study Beats 2026</div>
+					</div>
+				</div>
+
+				<div class="dock-divider"></div>
+
+				<div class="dock-item" onclick="toggleSettingsWindow()">
+					<div class="dock-icon-box" style="background: linear-gradient(135deg, #64748b, #334155)">
+						⚙️
+					</div>
+					<div class="running-dots"></div>
+					<div class="dock-preview-tooltip">
+						<div class="preview-header"><span>Yuki Settings</span></div>
+						<div class="preview-thumb-img">Mica Glass Window</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ==========================================================================
+       SETTINGS WINDOW COMPONENT (src/Settings.tsx)
+       ========================================================================== -->
+		<div class="settings-window hidden-window" id="settings-dlg">
+			<div class="settings-titlebar">
+				<div class="settings-title">YUKI SETTINGS — MICA GLASS</div>
+				<button class="close-circle-btn" onclick="toggleSettingsWindow()">✕</button>
+			</div>
+			<div class="settings-body">
+				<!-- 6 Tabs as defined in Survey 1 -->
+				<div class="settings-sidebar">
+					<button class="settings-tab-btn active" onclick="switchSettingsTab('general', this)">
+						⚙️ General
+					</button>
+					<button class="settings-tab-btn" onclick="switchSettingsTab('appearance', this)">
+						🎨 Appearance
+					</button>
+					<button class="settings-tab-btn" onclick="switchSettingsTab('notch', this)">
+						📱 Notch
+					</button>
+					<button class="settings-tab-btn" onclick="switchSettingsTab('dock', this)">
+						🖥️ Dock
+					</button>
+					<button class="settings-tab-btn" onclick="switchSettingsTab('overlays', this)">
+						🎛️ Overlays
+					</button>
+					<button class="settings-tab-btn" onclick="switchSettingsTab('about', this)">
+						ℹ️ About
+					</button>
+				</div>
+
+				<!-- Settings Content Panes -->
+				<div class="settings-content-area" id="settings-tab-content">
+					<!-- Default: General -->
+					<div class="setting-group">
+						<div class="setting-row">
+							<div class="setting-meta">
+								<span class="setting-name">Start With Windows</span>
+								<span class="setting-desc">Launch YUKI automatically on system boot</span>
+							</div>
+							<label class="ios-switch">
+								<input type="checkbox" checked />
+								<span class="ios-slider"></span>
+							</label>
+						</div>
+						<div class="setting-row">
+							<div class="setting-meta">
+								<span class="setting-name">Hide Windows Taskbar</span>
+								<span class="setting-desc"
+									>Programmatically hide Explorer taskbar with fallback marker</span
+								>
+							</div>
+							<label class="ios-switch">
+								<input type="checkbox" checked />
+								<span class="ios-slider"></span>
+							</label>
+						</div>
+					</div>
+
+					<div class="setting-group">
+						<div class="setting-row">
+							<div class="setting-meta">
+								<span class="setting-name">Theme Accent Color</span>
+								<span class="setting-desc">Primary brand illumination</span>
+							</div>
+							<input
+								type="color"
+								value="#007aff"
+								style="border: none; width: 32px; height: 32px; border-radius: 8px; cursor: pointer"
+								onchange="document.documentElement.style.setProperty('--bloom-accent', this.value)"
+							/>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Bottom Legend -->
+		<div class="bottom-legend">
+			<div class="legend-item"><span style="color: #38bdf8">●</span> Exact Survey 1 Replica</div>
+			<div class="legend-item"><span style="color: #10b981">●</span> Concave Flares Active</div>
+			<div class="legend-item"><span style="color: #ec4899">●</span> Offline Self-Contained</div>
+		</div>
+
+		<!-- ==========================================================================
+       INTERACTIVE BEHAVIOR LOGIC
+       ========================================================================== -->
+		<script>
+			// Clock updater
+			function updateClock() {
+				const now = new Date();
+				let hours = now.getHours();
+				const minutes = String(now.getMinutes()).padStart(2, "0");
+				const ampm = hours >= 12 ? "PM" : "AM";
+				hours = hours % 12 || 12;
+				const el = document.getElementById("notch-clock");
+				if (el) el.textContent = `${hours}:${minutes} ${ampm}`;
+			}
+			setInterval(updateClock, 1000);
+			updateClock();
+
+			// Panel Switcher
+			function switchPanel(panelId) {
+				const notch = document.getElementById("main-notch-pill");
+				notch.setAttribute("data-panel", panelId);
+
+				document.querySelectorAll(".panel-view").forEach((p) => p.classList.remove("active-panel"));
+				const active = document.getElementById(`panel-${panelId}`);
+				if (active) active.classList.add("active-panel");
+
+				// Update toolbar buttons
+				document.querySelectorAll(".master-toolbar .pill-btn").forEach((btn) => {
+					if (btn.getAttribute("onclick") && btn.getAttribute("onclick").includes(panelId)) {
+						btn.classList.add("active");
+					} else if (
+						btn.getAttribute("onclick") &&
+						btn.getAttribute("onclick").includes("switchPanel")
+					) {
+						btn.classList.remove("active");
+					}
+				});
+			}
+
+			// Theme Switcher
+			function setTheme(mode) {
+				document.documentElement.setAttribute("data-theme", mode);
+				document
+					.querySelectorAll('[id^="btn-theme-"]')
+					.forEach((btn) => btn.classList.remove("active"));
+				const activeBtn = document.getElementById(`btn-theme-${mode}`);
+				if (activeBtn) activeBtn.classList.add("active");
+			}
+
+			// Pomodoro Timer
+			let pomoSeconds = 25 * 60;
+			let pomoInterval = null;
+			function setPomoTime(minutes) {
+				if (pomoInterval) clearInterval(pomoInterval);
+				pomoInterval = null;
+				pomoSeconds = minutes * 60;
+				updatePomoDisplay();
+				document.getElementById("pomo-toggle-btn").innerHTML = "<span>▶</span> Start Focus";
+				document
+					.querySelectorAll(".pomo-presets .pomo-btn")
+					.forEach((b) => b.classList.remove("active"));
+				event.target.classList.add("active");
+			}
+
+			function updatePomoDisplay() {
+				const m = String(Math.floor(pomoSeconds / 60)).padStart(2, "0");
+				const s = String(pomoSeconds % 60).padStart(2, "0");
+				document.getElementById("pomo-digits").textContent = `${m}:${s}`;
+			}
+
+			function togglePomodoro() {
+				const btn = document.getElementById("pomo-toggle-btn");
+				if (pomoInterval) {
+					clearInterval(pomoInterval);
+					pomoInterval = null;
+					btn.innerHTML = "<span>▶</span> Resume Focus";
+				} else {
+					pomoInterval = setInterval(() => {
+						if (pomoSeconds > 0) {
+							pomoSeconds--;
+							updatePomoDisplay();
+						} else {
+							clearInterval(pomoInterval);
+							pomoInterval = null;
+							btn.innerHTML = "<span>🎉</span> Completed!";
+							alert("Pomodoro study block completed! Great work.");
+						}
+					}, 1000);
+					btn.innerHTML = "<span>⏸</span> Pause Focus";
+				}
+			}
+
+			// Water Reminder
+			let consumedWater = 500;
+			function addWater(ml) {
+				consumedWater = Math.min(2000, consumedWater + ml);
+				const l = (consumedWater / 1000).toFixed(1);
+				document.getElementById("water-val-disp").textContent = l;
+				document.getElementById("water-remaining-label").textContent =
+					`${2000 - consumedWater} ml lagi untuk capai target`;
+
+				// 245 is full circumference
+				const offset = 245 - (consumedWater / 2000) * 245;
+				document.getElementById("water-fill-circle").style.strokeDashoffset = offset;
+			}
+
+			function resetWater() {
+				consumedWater = 0;
+				document.getElementById("water-val-disp").textContent = "0.0";
+				document.getElementById("water-remaining-label").textContent =
+					"2000 ml lagi untuk capai target";
+				document.getElementById("water-fill-circle").style.strokeDashoffset = 245;
+			}
+
+			// Todo checklist toggle
+			function toggleTask(row) {
+				row.classList.toggle("completed");
+				const check = row.querySelector(".todo-check");
+				check.textContent = row.classList.contains("completed") ? "✓" : "";
+				const total = document.querySelectorAll(".todo-row").length;
+				const done = document.querySelectorAll(".todo-row.completed").length;
+				document.getElementById("todo-badge").textContent = `${done} / ${total} Tasks Done Today`;
+			}
+
+			// File converter drop simulation
+			function simulateDrop() {
+				const el = document.getElementById("conv-status-text");
+				el.textContent = "Processing: Thesis_Draft.pdf (3.4 MB)...";
+				setTimeout(() => {
+					el.textContent = "Converted to Word: Thesis_Draft.docx (Ready)";
+					alert("File converted successfully via native pipeline!");
+				}, 900);
+			}
+
+			// HUD controls
+			function updateMasterVolume(val) {
+				document.getElementById("vol-hud-fill").style.height = `${val}%`;
+				document.getElementById("vol-hud-label").textContent = `${val}%`;
+				document.getElementById("cmd-vol-num").textContent = `${val}%`;
+			}
+
+			function updateMasterBrightness(val) {
+				document.getElementById("bri-hud-fill").style.height = `${val}%`;
+				document.getElementById("bri-hud-label").textContent = `${val}%`;
+				document.getElementById("cmd-bri-num").textContent = `${val}%`;
+				const deg = (val / 100) * 180;
+				document.getElementById("sun-rotate-icon").style.transform = `rotate(${deg}deg)`;
+			}
+
+			function clickVolumeHUD(e) {
+				const rect = e.currentTarget.getBoundingClientRect();
+				const clickY = e.clientY - rect.top;
+				const pct = Math.max(0, Math.min(100, Math.round((1 - clickY / rect.height) * 100)));
+				updateMasterVolume(pct);
+			}
+
+			function clickBrightnessHUD(e) {
+				const rect = e.currentTarget.getBoundingClientRect();
+				const clickY = e.clientY - rect.top;
+				const pct = Math.max(0, Math.min(100, Math.round((1 - clickY / rect.height) * 100)));
+				updateMasterBrightness(pct);
+			}
+
+			function toggleHUDs() {
+				const vol = document.getElementById("vol-hud");
+				const bri = document.getElementById("bri-hud");
+				const isVisible = vol.style.display !== "none";
+				vol.style.display = isVisible ? "none" : "flex";
+				bri.style.display = isVisible ? "none" : "flex";
+			}
+
+			// Settings Window
+			function toggleSettingsWindow() {
+				const dlg = document.getElementById("settings-dlg");
+				dlg.classList.toggle("hidden-window");
+			}
+
+			function switchSettingsTab(tabName, btn) {
+				document.querySelectorAll(".settings-tab-btn").forEach((b) => b.classList.remove("active"));
+				btn.classList.add("active");
+
+				const content = document.getElementById("settings-tab-content");
+				if (tabName === "general") {
+					content.innerHTML = `
+          <div class="setting-group">
+            <div class="setting-row">
+              <div class="setting-meta">
+                <span class="setting-name">Start With Windows</span>
+                <span class="setting-desc">Launch YUKI automatically on system boot</span>
+              </div>
+              <label class="ios-switch"><input type="checkbox" checked><span class="ios-slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-meta">
+                <span class="setting-name">Hide Windows Taskbar</span>
+                <span class="setting-desc">Programmatically hide Explorer taskbar with fallback marker</span>
+              </div>
+              <label class="ios-switch"><input type="checkbox" checked><span class="ios-slider"></span></label>
+            </div>
+          </div>
+        `;
+				} else if (tabName === "appearance") {
+					content.innerHTML = `
+          <div class="setting-group">
+            <div class="setting-row">
+              <div class="setting-meta">
+                <span class="setting-name">Surface Transparency</span>
+                <span class="setting-desc">Adjust glass opacity level</span>
+              </div>
+              <input type="range" class="slider-input" min="50" max="100" value="85" oninput="document.documentElement.style.setProperty('--bloom-bg-expanded', 'rgba(0,0,0,' + this.value/100 + ')')">
+            </div>
+            <div class="setting-row">
+              <div class="setting-meta">
+                <span class="setting-name">UI Scale Factor</span>
+                <span class="setting-desc">Scale notch and dock dimensions (0.8x - 1.4x)</span>
+              </div>
+              <input type="range" class="slider-input" min="80" max="140" value="100">
+            </div>
+          </div>
+        `;
+				} else if (tabName === "notch") {
+					content.innerHTML = `
+          <div class="setting-group">
+            <div class="setting-row">
+              <div class="setting-meta">
+                <span class="setting-name">EdgeSurface Concave Flares</span>
+                <span class="setting-desc">Enable smooth cubic-bezier bezel attachment</span>
+              </div>
+              <label class="ios-switch"><input type="checkbox" checked><span class="ios-slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-meta">
+                <span class="setting-name">Hover Expand Delay</span>
+                <span class="setting-desc">180ms debounce before opening tray</span>
+              </div>
+              <input type="range" class="slider-input" min="50" max="500" value="180">
+            </div>
+          </div>
+        `;
+				} else if (tabName === "dock") {
+					content.innerHTML = `
+          <div class="setting-group">
+            <div class="setting-row">
+              <div class="setting-meta">
+                <span class="setting-name">Adaptive Dock Width</span>
+                <span class="setting-desc">Auto expand when foreground window is maximized</span>
+              </div>
+              <label class="ios-switch"><input type="checkbox" checked><span class="ios-slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-meta">
+                <span class="setting-name">Active Running Dots</span>
+                <span class="setting-desc">Display up to 3 white dots per open window instance</span>
+              </div>
+              <label class="ios-switch"><input type="checkbox" checked><span class="ios-slider"></span></label>
+            </div>
+          </div>
+        `;
+				} else if (tabName === "overlays") {
+					content.innerHTML = `
+          <div class="setting-group">
+            <div class="setting-row">
+              <div class="setting-meta">
+                <span class="setting-name">Screen Edge Volume HUD</span>
+                <span class="setting-desc">42x196px vertical pill on left display border</span>
+              </div>
+              <label class="ios-switch"><input type="checkbox" checked onchange="toggleHUDs()"><span class="ios-slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-meta">
+                <span class="setting-name">Screen Edge Brightness HUD</span>
+                <span class="setting-desc">42x196px vertical pill with rotating sun icon</span>
+              </div>
+              <label class="ios-switch"><input type="checkbox" checked onchange="toggleHUDs()"><span class="ios-slider"></span></label>
+            </div>
+          </div>
+        `;
+				} else if (tabName === "about") {
+					content.innerHTML = `
+          <div class="setting-group">
+            <div style="font-size: 14px; font-weight: 700; color: var(--bloom-accent);">YUKI Desktop Shell v2.4.0</div>
+            <div style="font-size: 11px; color: var(--bloom-text-muted);">
+              Living Dynamic Island & Taskbar Replacement for Windows 11.<br>
+              Built with Tauri v2, Rust 1.84, React 19, and Tailwind CSS.
+            </div>
+            <div style="font-size: 10px; font-family: var(--font-mono); color: var(--bloom-text-muted); margin-top: 8px;">
+              OS: Windows 11 Enterprise (x64)<br>
+              Webview: Microsoft Edge WebView2 Evergreen
+            </div>
+          </div>
+        `;
+				}
+			}
+		</script>
+	</body>
+</html>

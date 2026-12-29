@@ -1,0 +1,3198 @@
+<!doctype html>
+<html lang="id" class="theme-dark">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>YUKI</title>
+		<style>
+			@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap");
+
+			:root {
+				--yuki-bg: rgba(8, 10, 16, 0.84);
+				--yuki-bg-expanded: rgba(8, 10, 16, 0.94);
+				--yuki-text: #ffffff;
+				--yuki-text-muted: rgba(255, 255, 255, 0.65);
+				--yuki-border: rgba(255, 255, 255, 0.13);
+				--yuki-group-bg: rgba(255, 255, 255, 0.06);
+				--yuki-group-hover: rgba(255, 255, 255, 0.11);
+				--yuki-accent: #007aff;
+				--yuki-accent-soft: rgba(0, 122, 255, 0.22);
+				--yuki-eye-color: #00e5ff;
+				--yuki-opacity: 0.84;
+				--spring: cubic-bezier(0.22, 1.18, 0.36, 1);
+				--ease-smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
+			}
+
+			html.theme-light {
+				--yuki-bg: rgba(255, 255, 255, 0.84);
+				--yuki-bg-expanded: rgba(245, 245, 247, 0.95);
+				--yuki-text: #1c1c1e;
+				--yuki-text-muted: rgba(28, 28, 30, 0.65);
+				--yuki-border: rgba(0, 0, 0, 0.12);
+				--yuki-group-bg: rgba(0, 0, 0, 0.05);
+				--yuki-group-hover: rgba(0, 0, 0, 0.09);
+				--yuki-accent: #007aff;
+				--yuki-accent-soft: rgba(0, 122, 255, 0.16);
+			}
+
+			html.theme-pink {
+				--yuki-bg: rgba(236, 72, 153, 0.86);
+				--yuki-bg-expanded: rgba(219, 39, 119, 0.95);
+				--yuki-text: #ffffff;
+				--yuki-text-muted: rgba(255, 255, 255, 0.84);
+				--yuki-border: rgba(255, 255, 255, 0.24);
+				--yuki-group-bg: rgba(255, 255, 255, 0.16);
+				--yuki-group-hover: rgba(255, 255, 255, 0.24);
+				--yuki-accent: #f472b6;
+				--yuki-accent-soft: rgba(244, 114, 182, 0.32);
+			}
+
+			* {
+				box-sizing: border-box;
+				user-select: none;
+				-webkit-user-select: none;
+			}
+
+			html,
+			body {
+				margin: 0;
+				padding: 0;
+				width: 100vw;
+				height: 100vh;
+				overflow: hidden;
+				font-family:
+					"Inter",
+					-apple-system,
+					BlinkMacSystemFont,
+					"Segoe UI",
+					sans-serif;
+				background: #060913;
+				color: var(--yuki-text);
+			}
+
+			/* ==================== WALLPAPER CANVAS ==================== */
+			#desktop-wallpaper {
+				position: fixed;
+				inset: 0;
+				z-index: 0;
+				overflow: hidden;
+				background:
+					radial-gradient(ellipse 90% 55% at 62% 28%, rgba(56, 189, 248, 0.22) 0%, transparent 62%),
+					radial-gradient(ellipse 75% 50% at 34% 24%, rgba(168, 85, 247, 0.22) 0%, transparent 65%),
+					radial-gradient(ellipse 110% 60% at 50% 100%, rgba(15, 23, 42, 0.95) 0%, #050814 70%),
+					linear-gradient(180deg, #070b18 0%, #0b162d 42%, #0c1f36 58%, #050914 100%);
+			}
+
+			#wallpaper-svg {
+				position: absolute;
+				inset: 0;
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+				pointer-events: none;
+			}
+
+			#brightness-veil {
+				position: fixed;
+				inset: 0;
+				z-index: 9000;
+				background: #000;
+				opacity: 0;
+				pointer-events: none;
+				transition: opacity 0.12s linear;
+			}
+
+			/* ==================== TOP NOTCH & BUBBLES ==================== */
+			.notch-stage {
+				position: fixed;
+				top: 0;
+				left: 0;
+				right: 0;
+				display: flex;
+				justify-content: center;
+				align-items: flex-start;
+				z-index: 500;
+				pointer-events: none;
+			}
+
+			.notch-anchor {
+				position: relative;
+				display: flex;
+				justify-content: center;
+				align-items: flex-start;
+				pointer-events: none;
+			}
+
+			.yuki-notch {
+				position: relative;
+				pointer-events: auto;
+				background: var(--yuki-bg);
+				backdrop-filter: blur(28px) saturate(180%);
+				-webkit-backdrop-filter: blur(28px) saturate(180%);
+				border: 1px solid var(--yuki-border);
+				border-top: none;
+				border-radius: 0 0 20px 20px;
+				box-shadow: 0 8px 32px rgba(0, 0, 0, 0.52);
+				color: var(--yuki-text);
+				width: 224px;
+				min-height: 36px;
+				transition:
+					width 0.36s var(--spring),
+					border-radius 0.3s ease,
+					background-color 0.25s ease,
+					box-shadow 0.25s ease;
+				cursor: pointer;
+			}
+
+			.yuki-notch.hovered:not(.open) {
+				width: 318px;
+				background: var(--yuki-bg-expanded);
+				box-shadow: 0 10px 36px rgba(0, 0, 0, 0.6);
+			}
+
+			.yuki-notch.open {
+				background: var(--yuki-bg-expanded);
+				border-radius: 0 0 28px 28px;
+				cursor: default;
+				box-shadow: 0 18px 54px rgba(0, 0, 0, 0.68);
+			}
+
+			.yuki-notch.mode-command-center.open {
+				width: 374px;
+			}
+			.yuki-notch.mode-wifi.open,
+			.yuki-notch.mode-bluetooth.open {
+				width: 360px;
+			}
+			.yuki-notch.mode-music.open {
+				width: 360px;
+				border-radius: 0 0 24px 24px;
+			}
+			.yuki-notch.mode-lyrics.open {
+				width: 540px;
+			}
+			.yuki-notch.mode-calendar.open {
+				width: 492px;
+			}
+			.yuki-notch.mode-todo.open {
+				width: 416px;
+			}
+			.yuki-notch.mode-tracker.open {
+				width: 438px;
+			}
+			.yuki-notch.mode-water.open {
+				width: 448px;
+			}
+			.yuki-notch.mode-shelf.open {
+				width: 460px;
+			}
+			.yuki-notch.mode-converter.open {
+				width: 456px;
+			}
+			.yuki-notch.mode-prayer.open {
+				width: 476px;
+			}
+
+			/* Concave top ears */
+			.yuki-notch::before,
+			.yuki-notch::after {
+				content: "";
+				position: absolute;
+				top: 0;
+				width: 14px;
+				height: 14px;
+				pointer-events: none;
+			}
+			.yuki-notch::before {
+				left: -14px;
+				background: radial-gradient(circle at 0 100%, transparent 13.5px, var(--yuki-bg) 14px);
+			}
+			.yuki-notch::after {
+				right: -14px;
+				background: radial-gradient(circle at 100% 100%, transparent 13.5px, var(--yuki-bg) 14px);
+			}
+			.yuki-notch.open::before {
+				background: radial-gradient(
+					circle at 0 100%,
+					transparent 13.5px,
+					var(--yuki-bg-expanded) 14px
+				);
+			}
+			.yuki-notch.open::after {
+				background: radial-gradient(
+					circle at 100% 100%,
+					transparent 13.5px,
+					var(--yuki-bg-expanded) 14px
+				);
+			}
+
+			.notch-main-row {
+				height: 36px;
+				padding: 0 14px;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 10px;
+				white-space: nowrap;
+			}
+
+			.notch-clock {
+				font-size: 13px;
+				font-weight: 600;
+				letter-spacing: 0.25px;
+				font-variant-numeric: tabular-nums;
+			}
+
+			.notch-hover-stats {
+				display: none;
+				align-items: center;
+				gap: 8px;
+				font-size: 11px;
+				font-weight: 600;
+				color: var(--yuki-text-muted);
+			}
+			.yuki-notch.hovered:not(.open) .notch-hover-stats {
+				display: flex;
+			}
+
+			.notch-pill-timer {
+				display: none;
+				align-items: center;
+				gap: 6px;
+				font-family: "JetBrains Mono", monospace;
+				font-size: 12px;
+				font-weight: 700;
+				color: #fbbf24;
+			}
+			.notch-pill-timer.active {
+				display: flex;
+			}
+			.pulse-dot {
+				width: 7px;
+				height: 7px;
+				border-radius: 50%;
+				background: #fbbf24;
+				animation: pulseGlow 1.4s ease-in-out infinite;
+			}
+			@keyframes pulseGlow {
+				0%,
+				100% {
+					opacity: 1;
+					transform: scale(1);
+				}
+				50% {
+					opacity: 0.45;
+					transform: scale(0.75);
+				}
+			}
+
+			.notch-mini-viz {
+				display: none;
+				align-items: flex-end;
+				gap: 2px;
+				height: 14px;
+			}
+			.notch-mini-viz.active {
+				display: flex;
+			}
+			.viz-bar {
+				width: 2.5px;
+				border-radius: 2px;
+				background: var(--yuki-eye-color);
+				animation: vizBounce 0.9s ease-in-out infinite;
+			}
+			.viz-bar:nth-child(2) {
+				animation-delay: 0.15s;
+			}
+			.viz-bar:nth-child(3) {
+				animation-delay: 0.3s;
+			}
+			.viz-bar:nth-child(4) {
+				animation-delay: 0.45s;
+			}
+			@keyframes vizBounce {
+				0%,
+				100% {
+					height: 4px;
+				}
+				50% {
+					height: 14px;
+				}
+			}
+
+			/* Mascot Eyes */
+			.mascot-wrap {
+				position: relative;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				width: 62px;
+				height: 22px;
+				cursor: pointer;
+			}
+			.mascot-svg {
+				width: 62px;
+				height: 20px;
+				overflow: visible;
+			}
+			.eye-group {
+				transition: transform 0.08s linear;
+			}
+			.mascot-wrap.blinking .eye-capsule {
+				transform: scaleY(0.14);
+				transform-origin: center 12.5px;
+			}
+			.mascot-wrap.drowsy .eye-capsule {
+				transform: scaleY(0.45);
+				transform-origin: center 15px;
+			}
+			.mascot-wrap.happy .eye-capsule,
+			.mascot-wrap.sleeping .eye-capsule,
+			.mascot-wrap.music-eq .eye-capsule {
+				opacity: 0;
+			}
+			.eye-happy,
+			.eye-sleep,
+			.eye-eq {
+				opacity: 0;
+				transition: opacity 0.18s ease;
+			}
+			.mascot-wrap.happy .eye-happy {
+				opacity: 1;
+			}
+			.mascot-wrap.sleeping .eye-sleep {
+				opacity: 1;
+			}
+			.mascot-wrap.music-eq .eye-eq {
+				opacity: 1;
+			}
+			.zzz-badge {
+				display: none;
+				position: absolute;
+				right: -12px;
+				top: -4px;
+				font-size: 8px;
+				font-weight: 800;
+				color: var(--yuki-eye-color);
+				animation: zzzFloat 2s ease-in-out infinite;
+			}
+			.mascot-wrap.sleeping .zzz-badge {
+				display: block;
+			}
+			@keyframes zzzFloat {
+				0%,
+				100% {
+					transform: translateY(0);
+					opacity: 0.9;
+				}
+				50% {
+					transform: translateY(-3px);
+					opacity: 0.4;
+				}
+			}
+
+			/* Companion Bubbles */
+			.companion-bubble {
+				position: absolute;
+				top: 3px;
+				height: 30px;
+				padding: 0 10px;
+				border-radius: 9999px;
+				background: var(--yuki-bg);
+				backdrop-filter: blur(20px);
+				border: 1px solid var(--yuki-border);
+				box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+				color: var(--yuki-text);
+				display: flex;
+				align-items: center;
+				gap: 5px;
+				font-size: 11px;
+				font-weight: 600;
+				pointer-events: auto;
+				cursor: pointer;
+				transition:
+					transform 0.25s var(--spring),
+					opacity 0.2s ease,
+					border-color 0.2s ease;
+				white-space: nowrap;
+			}
+			.companion-bubble:hover {
+				transform: scale(1.06);
+				border-color: rgba(255, 255, 255, 0.28);
+			}
+			.notch-anchor.is-open .companion-bubble {
+				opacity: 0;
+				pointer-events: none;
+				transform: scale(0.75);
+			}
+			#bubble-battery {
+				right: calc(100% + 10px);
+				color: #34d399;
+			}
+			#bubble-shelf {
+				right: calc(100% + 80px);
+			}
+			#bubble-urgent {
+				left: calc(100% + 10px);
+			}
+			#bubble-music {
+				left: calc(100% + 114px);
+				padding: 0 4px;
+				width: 30px;
+				justify-content: center;
+				border-radius: 10px;
+			}
+
+			.urgent-dot {
+				width: 7px;
+				height: 7px;
+				border-radius: 50%;
+				background: #ef4444;
+				box-shadow: 0 0 8px #ef4444;
+			}
+
+			/* Expanded Notch Body */
+			.notch-body {
+				display: none;
+				padding: 4px 16px 16px;
+				animation: panelIn 0.24s var(--ease-smooth);
+			}
+			.yuki-notch.open .notch-body {
+				display: block;
+			}
+			@keyframes panelIn {
+				from {
+					opacity: 0;
+					transform: translateY(-6px);
+				}
+				to {
+					opacity: 1;
+					transform: translateY(0);
+				}
+			}
+
+			/* Shared UI primitives inside Notch */
+			.panel-header {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				margin-bottom: 12px;
+			}
+			.panel-title-group {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+			}
+			.panel-title {
+				font-size: 13px;
+				font-weight: 700;
+			}
+			.icon-btn {
+				width: 28px;
+				height: 28px;
+				border-radius: 50%;
+				border: 1px solid var(--yuki-border);
+				background: var(--yuki-group-bg);
+				color: var(--yuki-text);
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				cursor: pointer;
+				transition:
+					background 0.15s ease,
+					transform 0.15s ease;
+			}
+			.icon-btn:hover {
+				background: var(--yuki-group-hover);
+				transform: scale(1.06);
+			}
+			.icon-btn.active {
+				background: var(--yuki-accent);
+				border-color: transparent;
+				color: #fff;
+			}
+
+			.pill-btn {
+				border: 1px solid var(--yuki-border);
+				background: var(--yuki-group-bg);
+				color: var(--yuki-text);
+				border-radius: 999px;
+				padding: 5px 11px;
+				font-size: 11px;
+				font-weight: 600;
+				cursor: pointer;
+				display: inline-flex;
+				align-items: center;
+				gap: 5px;
+				transition: all 0.15s ease;
+			}
+			.pill-btn:hover {
+				background: var(--yuki-group-hover);
+			}
+			.pill-btn.primary {
+				background: var(--yuki-accent);
+				border-color: transparent;
+				color: #fff;
+			}
+			.pill-btn.cyan {
+				background: rgba(56, 189, 248, 0.22);
+				border-color: rgba(56, 189, 248, 0.4);
+				color: #38bdf8;
+			}
+			.pill-btn.danger {
+				background: rgba(239, 68, 68, 0.22);
+				border-color: rgba(239, 68, 68, 0.4);
+				color: #fca5a5;
+			}
+
+			/* Command Center */
+			.cc-pills {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 8px;
+				margin-bottom: 10px;
+			}
+			.cc-tile {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				padding: 10px 11px;
+				border-radius: 14px;
+				background: var(--yuki-group-bg);
+				border: 1px solid var(--yuki-border);
+				cursor: pointer;
+				transition: all 0.18s ease;
+			}
+			.cc-tile.active {
+				background: rgba(255, 255, 255, 0.94);
+				color: #11141c;
+				border-color: transparent;
+			}
+			.cc-tile-info {
+				flex: 1;
+				min-width: 0;
+			}
+			.cc-tile-title {
+				font-size: 12px;
+				font-weight: 700;
+				display: block;
+			}
+			.cc-tile-sub {
+				font-size: 10px;
+				opacity: 0.72;
+				display: block;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+			.cc-more {
+				width: 22px;
+				height: 22px;
+				border-radius: 50%;
+				border: none;
+				background: rgba(128, 128, 128, 0.18);
+				color: inherit;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				cursor: pointer;
+			}
+
+			.cc-circles {
+				display: flex;
+				justify-content: space-between;
+				margin-bottom: 10px;
+			}
+			.cc-circle {
+				width: 36px;
+				height: 36px;
+				border-radius: 50%;
+				border: 1px solid var(--yuki-border);
+				background: var(--yuki-group-bg);
+				color: var(--yuki-text);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				cursor: pointer;
+				transition: all 0.15s ease;
+			}
+			.cc-circle:hover {
+				background: var(--yuki-group-hover);
+				transform: translateY(-1px);
+			}
+			.cc-circle.active {
+				background: var(--yuki-accent);
+				color: #fff;
+				border-color: transparent;
+			}
+
+			.cc-nav-grid {
+				display: grid;
+				grid-template-columns: repeat(7, 1fr);
+				gap: 6px;
+				margin-bottom: 12px;
+			}
+			.cc-nav-btn {
+				height: 40px;
+				border-radius: 12px;
+				border: 1px solid var(--yuki-border);
+				background: var(--yuki-group-bg);
+				color: var(--yuki-text);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				cursor: pointer;
+				transition: all 0.15s ease;
+			}
+			.cc-nav-btn:hover {
+				background: var(--yuki-group-hover);
+				transform: translateY(-2px);
+			}
+
+			.cc-slider-row {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				padding: 7px 11px;
+				border-radius: 12px;
+				background: var(--yuki-group-bg);
+				margin-bottom: 7px;
+			}
+			.cc-slider-row:last-child {
+				margin-bottom: 0;
+			}
+			.cc-range {
+				flex: 1;
+				accent-color: var(--yuki-accent);
+				height: 5px;
+				cursor: pointer;
+			}
+			.mono-val {
+				font-family: "JetBrains Mono", monospace;
+				font-size: 11px;
+				font-weight: 600;
+				min-width: 34px;
+				text-align: right;
+				color: var(--yuki-text-muted);
+			}
+
+			/* Lists (Wi-Fi, BT, Todo, Tracker) */
+			.item-list {
+				display: flex;
+				flex-direction: column;
+				gap: 6px;
+				max-height: 210px;
+				overflow-y: auto;
+			}
+			.list-row {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 10px;
+				padding: 8px 11px;
+				border-radius: 11px;
+				background: var(--yuki-group-bg);
+				border: 1px solid var(--yuki-border);
+				font-size: 12px;
+			}
+			.list-row.clickable {
+				cursor: pointer;
+			}
+			.list-row.clickable:hover {
+				background: var(--yuki-group-hover);
+			}
+
+			.text-input {
+				width: 100%;
+				padding: 8px 11px;
+				border-radius: 10px;
+				border: 1px solid var(--yuki-border);
+				background: var(--yuki-group-bg);
+				color: var(--yuki-text);
+				font-family: inherit;
+				font-size: 12px;
+				outline: none;
+			}
+			.text-input:focus {
+				border-color: var(--yuki-accent);
+			}
+
+			/* Calendar & Timer */
+			.cal-split {
+				display: grid;
+				grid-template-columns: 1.05fr 1fr;
+				gap: 12px;
+			}
+			.cal-box {
+				padding: 10px;
+				border-radius: 14px;
+				background: var(--yuki-group-bg);
+				border: 1px solid var(--yuki-border);
+			}
+			.cal-grid {
+				display: grid;
+				grid-template-columns: repeat(7, 1fr);
+				gap: 3px;
+				text-align: center;
+				font-size: 11px;
+				margin-top: 8px;
+			}
+			.cal-day-hdr {
+				font-size: 10px;
+				font-weight: 700;
+				color: var(--yuki-text-muted);
+				padding-bottom: 4px;
+			}
+			.cal-cell {
+				height: 24px;
+				border-radius: 7px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				cursor: pointer;
+				position: relative;
+				font-variant-numeric: tabular-nums;
+			}
+			.cal-cell:hover {
+				background: var(--yuki-group-hover);
+			}
+			.cal-cell.today {
+				background: var(--yuki-accent);
+				color: #fff;
+				font-weight: 700;
+			}
+			.cal-cell.has-dot::after {
+				content: "";
+				position: absolute;
+				bottom: 2px;
+				width: 4px;
+				height: 4px;
+				border-radius: 50%;
+				background: #38bdf8;
+			}
+			.timer-display {
+				font-family: "JetBrains Mono", monospace;
+				font-size: 32px;
+				font-weight: 700;
+				text-align: center;
+				margin: 10px 0;
+			}
+			.seg-tabs {
+				display: flex;
+				gap: 4px;
+				background: rgba(0, 0, 0, 0.2);
+				padding: 3px;
+				border-radius: 10px;
+			}
+			.seg-tab {
+				flex: 1;
+				border: none;
+				background: transparent;
+				color: var(--yuki-text-muted);
+				font-size: 11px;
+				font-weight: 600;
+				padding: 5px 8px;
+				border-radius: 7px;
+				cursor: pointer;
+			}
+			.seg-tab.active {
+				background: var(--yuki-group-hover);
+				color: var(--yuki-text);
+			}
+
+			/* Prayer Sky Banner */
+			.prayer-banner {
+				position: relative;
+				border-radius: 16px;
+				padding: 14px;
+				overflow: hidden;
+				background: linear-gradient(135deg, #172554 0%, #312e81 55%, #581c87 100%);
+				border: 1px solid rgba(255, 255, 255, 0.16);
+				margin-bottom: 10px;
+				color: #fff;
+			}
+			.prayer-chips {
+				display: grid;
+				grid-template-columns: repeat(5, 1fr);
+				gap: 6px;
+			}
+			.prayer-chip {
+				padding: 7px 6px;
+				border-radius: 10px;
+				text-align: center;
+				background: var(--yuki-group-bg);
+				border: 1px solid var(--yuki-border);
+			}
+			.prayer-chip.next {
+				background: rgba(129, 140, 248, 0.28);
+				border-color: rgba(129, 140, 248, 0.6);
+			}
+
+			/* ==================== LEFT VOLUME HUD & MIXER ==================== */
+			.edge-zone-left {
+				position: fixed;
+				top: 0;
+				bottom: 0;
+				left: 0;
+				width: 22px;
+				z-index: 440;
+			}
+			.edge-hud-left {
+				position: fixed;
+				left: 0;
+				top: 50%;
+				transform: translate(-115%, -50%);
+				z-index: 460;
+				display: flex;
+				align-items: center;
+				transition: transform 0.32s var(--spring);
+				pointer-events: auto;
+			}
+			.edge-hud-left.visible {
+				transform: translate(0, -50%);
+			}
+
+			.hud-pill {
+				width: 44px;
+				height: 204px;
+				background: var(--yuki-bg-expanded);
+				backdrop-filter: blur(26px);
+				border: 1px solid var(--yuki-border);
+				box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: space-between;
+				padding: 14px 0 12px;
+			}
+			.hud-pill.left {
+				border-left: none;
+				border-radius: 0 20px 20px 0;
+			}
+			.hud-pill.right {
+				border-right: none;
+				border-radius: 20px 0 0 20px;
+			}
+
+			.v-track {
+				width: 11px;
+				height: 132px;
+				border-radius: 999px;
+				background: rgba(255, 255, 255, 0.16);
+				position: relative;
+				overflow: hidden;
+				cursor: ns-resize;
+			}
+			.v-fill {
+				position: absolute;
+				bottom: 0;
+				left: 0;
+				right: 0;
+				border-radius: 999px;
+				background: #ffffff;
+				transition: height 0.08s linear;
+			}
+			.v-fill.bright {
+				background: #fbbf24;
+			}
+			.hud-pct {
+				font-size: 10px;
+				font-weight: 700;
+				font-family: "JetBrains Mono", monospace;
+				cursor: pointer;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 3px;
+			}
+
+			.mixer-drawer {
+				display: none;
+				margin-left: 8px;
+				padding: 12px 14px;
+				border-radius: 18px;
+				background: var(--yuki-bg-expanded);
+				backdrop-filter: blur(26px);
+				border: 1px solid var(--yuki-border);
+				box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+				gap: 14px;
+			}
+			.mixer-drawer.open {
+				display: flex;
+			}
+			.mixer-ch {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 6px;
+			}
+			.mixer-app-badge {
+				width: 22px;
+				height: 22px;
+				border-radius: 6px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-size: 10px;
+				font-weight: 800;
+				color: #fff;
+				cursor: pointer;
+			}
+
+			/* ==================== RIGHT BRIGHTNESS HUD ==================== */
+			.edge-zone-right {
+				position: fixed;
+				top: 0;
+				bottom: 0;
+				right: 0;
+				width: 22px;
+				z-index: 440;
+			}
+			.edge-hud-right {
+				position: fixed;
+				right: 0;
+				top: 50%;
+				transform: translate(115%, -50%);
+				z-index: 460;
+				transition: transform 0.32s var(--spring);
+				pointer-events: auto;
+			}
+			.edge-hud-right.visible {
+				transform: translate(0, -50%);
+			}
+
+			/* ==================== BOTTOM AUTO-HIDE DOCK ==================== */
+			.edge-zone-bottom {
+				position: fixed;
+				left: 0;
+				right: 0;
+				bottom: 0;
+				height: 24px;
+				z-index: 440;
+			}
+			.dock-stage {
+				position: fixed;
+				left: 0;
+				right: 0;
+				bottom: 0;
+				display: flex;
+				justify-content: center;
+				z-index: 470;
+				pointer-events: none;
+				transform: translateY(115%);
+				transition: transform 0.34s var(--spring);
+			}
+			.dock-stage.visible {
+				transform: translateY(0);
+			}
+
+			.yuki-dock {
+				position: relative;
+				pointer-events: auto;
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				padding: 8px 14px 10px;
+				border-radius: 20px 20px 0 0;
+				background: var(--yuki-bg);
+				backdrop-filter: blur(28px) saturate(180%);
+				border: 1px solid var(--yuki-border);
+				border-bottom: none;
+				box-shadow: 0 -6px 32px rgba(0, 0, 0, 0.52);
+			}
+			.dock-item {
+				position: relative;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 4px;
+				cursor: pointer;
+			}
+			.dock-icon {
+				width: 40px;
+				height: 40px;
+				border-radius: 12px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-size: 14px;
+				font-weight: 800;
+				color: #fff;
+				box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+				transition: transform 0.22s var(--spring);
+			}
+			.dock-item:hover .dock-icon {
+				transform: translateY(-7px) scale(1.18);
+			}
+			.dock-tooltip {
+				position: absolute;
+				bottom: calc(100% + 12px);
+				padding: 4px 9px;
+				border-radius: 7px;
+				background: rgba(10, 12, 18, 0.92);
+				border: 1px solid rgba(255, 255, 255, 0.14);
+				color: #fff;
+				font-size: 11px;
+				font-weight: 600;
+				white-space: nowrap;
+				opacity: 0;
+				pointer-events: none;
+				transform: translateY(4px);
+				transition: all 0.16s ease;
+			}
+			.dock-item:hover .dock-tooltip {
+				opacity: 1;
+				transform: translateY(0);
+			}
+			.dock-dot {
+				width: 4px;
+				height: 4px;
+				border-radius: 50%;
+				background: var(--yuki-text);
+				opacity: 0.9;
+			}
+			.dock-dot.off {
+				opacity: 0;
+			}
+			.dock-sep {
+				width: 1px;
+				height: 28px;
+				background: var(--yuki-border);
+				margin: 0 2px;
+			}
+			.dock-tray {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				padding-left: 4px;
+				font-size: 11px;
+				font-weight: 600;
+			}
+
+			/* ==================== START MENU (BENTO 5-ZONE) ==================== */
+			#start-menu {
+				position: fixed;
+				left: 50%;
+				bottom: 78px;
+				transform: translate(-50%, 24px) scale(0.95);
+				width: 580px;
+				border-radius: 26px;
+				background: var(--yuki-bg-expanded);
+				backdrop-filter: blur(32px) saturate(180%);
+				border: 1px solid var(--yuki-border);
+				box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68);
+				padding: 16px;
+				z-index: 480;
+				opacity: 0;
+				pointer-events: none;
+				transition: all 0.28s var(--spring);
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+			}
+			#start-menu.open {
+				opacity: 1;
+				pointer-events: auto;
+				transform: translate(-50%, 0) scale(1);
+			}
+			.sm-banner {
+				height: 92px;
+				border-radius: 16px;
+				background: linear-gradient(135deg, rgba(0, 122, 255, 0.32), rgba(168, 85, 247, 0.32));
+				border: 1px solid var(--yuki-border);
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				padding: 0 18px;
+			}
+			.sm-grid {
+				display: grid;
+				grid-template-columns: repeat(6, 1fr);
+				gap: 8px;
+			}
+			.sm-app {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 5px;
+				padding: 8px 4px;
+				border-radius: 12px;
+				background: var(--yuki-group-bg);
+				cursor: pointer;
+				font-size: 10px;
+				font-weight: 600;
+				transition:
+					background 0.15s ease,
+					transform 0.15s ease;
+			}
+			.sm-app:hover {
+				background: var(--yuki-group-hover);
+				transform: translateY(-2px);
+			}
+			.sm-app-ic {
+				width: 32px;
+				height: 32px;
+				border-radius: 9px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-size: 12px;
+				font-weight: 800;
+				color: #fff;
+			}
+			.sm-widgets {
+				display: grid;
+				grid-template-columns: 1.35fr 1fr;
+				gap: 10px;
+			}
+			.sm-card {
+				padding: 12px;
+				border-radius: 14px;
+				background: var(--yuki-group-bg);
+				border: 1px solid var(--yuki-border);
+			}
+			.sm-footer {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				padding-top: 6px;
+				border-top: 1px solid var(--yuki-border);
+			}
+
+			/* ==================== SETTINGS WINDOW (620x480) ==================== */
+			#settings-window {
+				position: fixed;
+				top: 50%;
+				left: 50%;
+				transform: translate(-50%, -50%) scale(0.94);
+				width: 640px;
+				height: 490px;
+				border-radius: 16px;
+				background: var(--yuki-bg-expanded);
+				backdrop-filter: blur(32px) saturate(200%);
+				border: 1px solid var(--yuki-border);
+				box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
+				z-index: 600;
+				display: flex;
+				flex-direction: column;
+				overflow: hidden;
+				opacity: 0;
+				pointer-events: none;
+				transition:
+					opacity 0.22s ease,
+					transform 0.26s var(--spring);
+			}
+			#settings-window.open {
+				opacity: 1;
+				pointer-events: auto;
+				transform: translate(-50%, -50%) scale(1);
+			}
+			.set-titlebar {
+				height: 44px;
+				padding: 0 14px 0 18px;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				border-bottom: 1px solid var(--yuki-border);
+				cursor: move;
+			}
+			.set-body {
+				flex: 1;
+				display: flex;
+				overflow: hidden;
+			}
+			.set-sidebar {
+				width: 166px;
+				padding: 10px 8px;
+				border-right: 1px solid var(--yuki-border);
+				display: flex;
+				flex-direction: column;
+				gap: 3px;
+			}
+			.set-tab {
+				border: none;
+				background: transparent;
+				color: var(--yuki-text-muted);
+				padding: 8px 11px;
+				border-radius: 9px;
+				text-align: left;
+				font-size: 12px;
+				font-weight: 600;
+				cursor: pointer;
+				display: flex;
+				align-items: center;
+				gap: 8px;
+			}
+			.set-tab:hover {
+				background: var(--yuki-group-bg);
+				color: var(--yuki-text);
+			}
+			.set-tab.active {
+				background: var(--yuki-accent-soft);
+				color: var(--yuki-text);
+			}
+			.set-content {
+				flex: 1;
+				padding: 18px 20px;
+				overflow-y: auto;
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+			}
+			.set-row {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 12px;
+				padding: 10px 12px;
+				border-radius: 11px;
+				background: var(--yuki-group-bg);
+				border: 1px solid var(--yuki-border);
+				font-size: 12px;
+			}
+
+			/* ==================== OCR SNIPPING & PINNED CARDS ==================== */
+			#ocr-overlay {
+				position: fixed;
+				inset: 0;
+				z-index: 800;
+				background: rgba(0, 0, 0, 0.28);
+				cursor: crosshair;
+				display: none;
+			}
+			#ocr-overlay.active {
+				display: block;
+			}
+			#ocr-rect {
+				position: fixed;
+				border: 2px solid #38bdf8;
+				background: rgba(56, 189, 248, 0.14);
+				pointer-events: none;
+				display: none;
+			}
+			.ocr-toolbar {
+				position: fixed;
+				top: 22px;
+				left: 50%;
+				transform: translateX(-50%);
+				padding: 8px 14px;
+				border-radius: 999px;
+				background: rgba(15, 23, 42, 0.94);
+				border: 1px solid rgba(56, 189, 248, 0.5);
+				color: #fff;
+				font-size: 12px;
+				font-weight: 600;
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				cursor: default;
+			}
+			.pinned-card {
+				position: fixed;
+				width: 280px;
+				border-radius: 14px;
+				background: rgba(9, 13, 22, 0.94);
+				backdrop-filter: blur(20px);
+				border: 1px solid rgba(56, 189, 248, 0.42);
+				box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+				color: #fff;
+				z-index: 420;
+				overflow: hidden;
+			}
+
+			/* ==================== ACADEMIC OMNIBAR MODAL ==================== */
+			#omnibar-modal {
+				position: fixed;
+				top: 14%;
+				left: 50%;
+				transform: translateX(-50%) scale(0.95);
+				width: 520px;
+				border-radius: 20px;
+				background: var(--yuki-bg-expanded);
+				backdrop-filter: blur(30px);
+				border: 1px solid rgba(56, 189, 248, 0.42);
+				box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+				padding: 16px;
+				z-index: 700;
+				opacity: 0;
+				pointer-events: none;
+				transition: all 0.2s var(--spring);
+			}
+			#omnibar-modal.open {
+				opacity: 1;
+				pointer-events: auto;
+				transform: translateX(-50%) scale(1);
+			}
+
+			/* ==================== PRAYER ADZAN MODAL ==================== */
+			#prayer-modal {
+				position: fixed;
+				inset: 0;
+				z-index: 750;
+				background: rgba(0, 0, 0, 0.55);
+				backdrop-filter: blur(10px);
+				display: none;
+				align-items: center;
+				justify-content: center;
+			}
+			#prayer-modal.open {
+				display: flex;
+			}
+			.prayer-modal-card {
+				width: 390px;
+				border-radius: 24px;
+				padding: 24px;
+				text-align: center;
+				background: linear-gradient(160deg, #0f172a, #1e1b4b);
+				border: 1px solid rgba(251, 191, 36, 0.4);
+				box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+				color: #fff;
+			}
+
+			/* Custom slim scrollbars */
+			::-webkit-scrollbar {
+				width: 5px;
+				height: 5px;
+			}
+			::-webkit-scrollbar-thumb {
+				background: rgba(255, 255, 255, 0.18);
+				border-radius: 99px;
+			}
+			::-webkit-scrollbar-track {
+				background: transparent;
+			}
+		</style>
+	</head>
+	<body>
+		<!-- FULLSCREEN DESKTOP WALLPAPER -->
+		<div id="desktop-wallpaper">
+			<svg
+				id="wallpaper-svg"
+				viewBox="0 0 1920 1080"
+				preserveAspectRatio="xMidYMid slice"
+				xmlns="http://www.w3.org/2000/svg"
+			>
+				<defs>
+					<linearGradient id="aurora1" x1="0%" y1="0%" x2="100%" y2="100%">
+						<stop offset="0%" stop-color="#38bdf8" stop-opacity="0" />
+						<stop offset="45%" stop-color="#2dd4bf" stop-opacity="0.34" />
+						<stop offset="70%" stop-color="#a855f7" stop-opacity="0.28" />
+						<stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+					</linearGradient>
+					<linearGradient id="mtn1" x1="0" y1="0" x2="0" y2="1">
+						<stop offset="0%" stop-color="#0f172a" />
+						<stop offset="100%" stop-color="#040711" />
+					</linearGradient>
+					<linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+						<stop offset="0%" stop-color="#071324" stop-opacity="0.85" />
+						<stop offset="100%" stop-color="#03060d" stop-opacity="0.98" />
+					</linearGradient>
+					<filter id="blurAurora" x="-20%" y="-20%" width="140%" height="140%">
+						<feGaussianBlur stdDeviation="46" />
+					</filter>
+				</defs>
+				<!-- Subtle Stars -->
+				<g fill="#ffffff" opacity="0.45">
+					<circle cx="210" cy="140" r="1.3" />
+					<circle cx="480" cy="90" r="1" />
+					<circle cx="720" cy="180" r="1.4" />
+					<circle cx="1180" cy="110" r="1.2" />
+					<circle cx="1440" cy="165" r="1.5" />
+					<circle cx="1690" cy="95" r="1.1" />
+					<circle cx="330" cy="240" r="1" />
+					<circle cx="890" cy="120" r="1.2" />
+					<circle cx="1580" cy="240" r="1.2" />
+					<circle cx="120" cy="290" r="1" />
+					<circle cx="1810" cy="210" r="1.3" />
+					<circle cx="620" cy="260" r="1" />
+				</g>
+				<!-- Aurora Ribbon -->
+				<path
+					d="M 320 420 Q 760 120 1160 280 T 1780 180 L 1780 390 Q 1260 470 860 350 T 320 520 Z"
+					fill="url(#aurora1)"
+					filter="url(#blurAurora)"
+				/>
+				<!-- Distant Mountain Range -->
+				<path
+					d="M 0 670 L 220 560 L 420 620 L 660 510 L 910 615 L 1180 525 L 1430 605 L 1680 500 L 1920 590 L 1920 710 L 0 710 Z"
+					fill="#0b1326"
+					opacity="0.88"
+				/>
+				<!-- Foreground Mountain Silhouette -->
+				<path
+					d="M 0 710 L 180 610 L 380 680 L 610 585 L 860 675 L 1080 615 L 1350 685 L 1600 570 L 1820 650 L 1920 620 L 1920 725 L 0 725 Z"
+					fill="url(#mtn1)"
+				/>
+				<!-- Calm Lake Reflection -->
+				<rect x="0" y="720" width="1920" height="360" fill="url(#lake)" />
+				<path
+					d="M 520 725 Q 980 790 1420 735 L 1360 930 Q 960 880 580 940 Z"
+					fill="url(#aurora1)"
+					opacity="0.28"
+					filter="url(#blurAurora)"
+				/>
+				<line
+					x1="0"
+					y1="721"
+					x2="1920"
+					y2="721"
+					stroke="#38bdf8"
+					stroke-opacity="0.18"
+					stroke-width="1"
+				/>
+			</svg>
+		</div>
+
+		<!-- LIVE BRIGHTNESS OVERLAY -->
+		<div id="brightness-veil"></div>
+
+		<!-- ==================== TOP YUKI NOTCH ==================== -->
+		<div class="notch-stage">
+			<div class="notch-anchor" id="notch-anchor">
+				<!-- Left Companion Bubbles -->
+				<button class="companion-bubble" id="bubble-shelf" title="Shelf">
+					<svg
+						width="12"
+						height="12"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2.2"
+					>
+						<path d="M22 12h-6l-2 3h-4l-2-3H2" />
+						<path
+							d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
+						/>
+					</svg>
+					<span id="shelf-count">3</span>
+				</button>
+
+				<button class="companion-bubble" id="bubble-battery" title="Battery">
+					<svg
+						width="14"
+						height="14"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+					>
+						<rect x="2" y="7" width="17" height="10" rx="2" />
+						<rect x="4.5" y="9.5" width="11" height="5" rx="1" fill="currentColor" stroke="none" />
+						<path d="M22 10v4" stroke-linecap="round" />
+					</svg>
+					<span id="battery-pct">84%</span>
+				</button>
+
+				<!-- MAIN NOTCH SHELL -->
+				<div class="yuki-notch mode-command-center" id="yuki-notch">
+					<div class="notch-main-row" id="notch-header">
+						<div style="display: flex; align-items: center; gap: 8px">
+							<span class="notch-clock" id="notch-clock">21:24</span>
+							<div class="notch-mini-viz" id="notch-mini-viz">
+								<div class="viz-bar"></div>
+								<div class="viz-bar"></div>
+								<div class="viz-bar"></div>
+								<div class="viz-bar"></div>
+							</div>
+							<div class="notch-pill-timer" id="notch-pill-timer">
+								<span class="pulse-dot"></span>
+								<span id="notch-pill-timer-txt">25:00</span>
+							</div>
+						</div>
+
+						<!-- MASCOT EYES (Global Cursor Tracking) -->
+						<div class="mascot-wrap" id="mascot-eyes">
+							<span class="zzz-badge">Zzz</span>
+							<svg
+								class="mascot-svg"
+								viewBox="0 0 76 24"
+								fill="none"
+								xmlns="http://www.w3.org/2000/svg"
+							>
+								<g class="eye-group" id="eye-left-group">
+									<rect
+										class="eye-capsule"
+										x="17"
+										y="4.5"
+										width="14"
+										height="16"
+										rx="7"
+										fill="var(--yuki-eye-color)"
+									/>
+									<path
+										class="eye-happy"
+										d="M 16 14 Q 24 5 32 14"
+										stroke="var(--yuki-eye-color)"
+										stroke-width="2.6"
+										stroke-linecap="round"
+									/>
+									<path
+										class="eye-sleep"
+										d="M 16 12 Q 24 16 32 12"
+										stroke="var(--yuki-eye-color)"
+										stroke-width="2.2"
+										stroke-linecap="round"
+									/>
+									<g class="eye-eq" fill="var(--yuki-eye-color)">
+										<rect x="17.5" y="6" width="3" height="13" rx="1.5" />
+										<rect x="22.5" y="4" width="3" height="17" rx="1.5" />
+										<rect x="27.5" y="7.5" width="3" height="10" rx="1.5" />
+									</g>
+								</g>
+								<g class="eye-group" id="eye-right-group">
+									<rect
+										class="eye-capsule"
+										x="45"
+										y="4.5"
+										width="14"
+										height="16"
+										rx="7"
+										fill="var(--yuki-eye-color)"
+									/>
+									<path
+										class="eye-happy"
+										d="M 44 14 Q 52 5 60 14"
+										stroke="var(--yuki-eye-color)"
+										stroke-width="2.6"
+										stroke-linecap="round"
+									/>
+									<path
+										class="eye-sleep"
+										d="M 44 12 Q 52 16 60 12"
+										stroke="var(--yuki-eye-color)"
+										stroke-width="2.2"
+										stroke-linecap="round"
+									/>
+									<g class="eye-eq" fill="var(--yuki-eye-color)">
+										<rect x="45.5" y="7.5" width="3" height="10" rx="1.5" />
+										<rect x="50.5" y="4" width="3" height="17" rx="1.5" />
+										<rect x="55.5" y="6" width="3" height="13" rx="1.5" />
+									</g>
+								</g>
+							</svg>
+						</div>
+
+						<div class="notch-hover-stats">
+							<span>28°C</span>
+							<span id="hover-water-pct" style="color: #38bdf8">75%</span>
+							<span style="color: #34d399">CPU 24%</span>
+						</div>
+					</div>
+
+					<!-- EXPANDED DYNAMIC PANEL BODY -->
+					<div class="notch-body" id="notch-body"></div>
+				</div>
+
+				<!-- Right Companion Bubbles -->
+				<button class="companion-bubble" id="bubble-urgent" title="Tugas Urgent">
+					<span class="urgent-dot"></span>
+					<span id="urgent-label">KSI Bab 4</span>
+				</button>
+
+				<button
+					class="companion-bubble"
+					id="bubble-music"
+					title="Media Player"
+					style="
+						background: linear-gradient(135deg, #ec4899, #6366f1);
+						border-color: rgba(255, 255, 255, 0.28);
+					"
+				>
+					<svg width="13" height="13" viewBox="0 0 24 24" fill="#fff">
+						<path d="M9 18V5l12-2v13" />
+						<circle cx="6" cy="18" r="3" />
+						<circle cx="18" cy="16" r="3" />
+					</svg>
+				</button>
+			</div>
+		</div>
+
+		<!-- ==================== LEFT EDGE VOLUME HUD ==================== -->
+		<div class="edge-zone-left" id="zone-left"></div>
+		<div class="edge-hud-left" id="hud-left">
+			<div class="hud-pill left">
+				<div class="v-track" id="vol-track">
+					<div class="v-fill" id="vol-fill" style="height: 72%"></div>
+				</div>
+				<div class="hud-pct" id="vol-mixer-toggle">
+					<svg
+						width="15"
+						height="15"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+					>
+						<path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" />
+						<path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+					</svg>
+					<span id="vol-pct-lbl">72%</span>
+				</div>
+			</div>
+			<div class="mixer-drawer" id="mixer-drawer">
+				<div class="mixer-ch">
+					<div class="v-track mixer-track" data-app="spotify" style="height: 108px">
+						<div class="v-fill" style="height: 88%; background: #22c55e"></div>
+					</div>
+					<div class="mixer-app-badge" style="background: #22c55e">♫</div>
+				</div>
+				<div class="mixer-ch">
+					<div class="v-track mixer-track" data-app="chrome" style="height: 108px">
+						<div class="v-fill" style="height: 60%; background: #38bdf8"></div>
+					</div>
+					<div class="mixer-app-badge" style="background: #3b82f6">C</div>
+				</div>
+				<div class="mixer-ch">
+					<div class="v-track mixer-track" data-app="discord" style="height: 108px">
+						<div class="v-fill" style="height: 40%; background: #6366f1"></div>
+					</div>
+					<div class="mixer-app-badge" style="background: #6366f1">D</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ==================== RIGHT EDGE BRIGHTNESS HUD ==================== -->
+		<div class="edge-zone-right" id="zone-right"></div>
+		<div class="edge-hud-right" id="hud-right">
+			<div class="hud-pill right">
+				<div class="v-track" id="bright-track">
+					<div class="v-fill bright" id="bright-fill" style="height: 100%"></div>
+				</div>
+				<div class="hud-pct">
+					<svg
+						width="15"
+						height="15"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="#fbbf24"
+						stroke-width="2"
+					>
+						<circle cx="12" cy="12" r="4" fill="#fbbf24" />
+						<path
+							d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"
+						/>
+					</svg>
+					<span id="bright-pct-lbl">100%</span>
+				</div>
+			</div>
+		</div>
+
+		<!-- ==================== BOTTOM AUTO-HIDE DOCK ==================== -->
+		<div class="edge-zone-bottom" id="zone-bottom"></div>
+		<div class="dock-stage" id="dock-stage">
+			<div class="yuki-dock" id="yuki-dock">
+				<div class="dock-item" id="dock-start">
+					<div class="dock-tooltip">Start Menu</div>
+					<div class="dock-icon" style="background: linear-gradient(135deg, #007aff, #38bdf8)">
+						Y
+					</div>
+					<div class="dock-dot off"></div>
+				</div>
+				<div class="dock-item" data-app-open="files">
+					<div class="dock-tooltip">File Explorer</div>
+					<div class="dock-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706)">
+						F
+					</div>
+					<div class="dock-dot"></div>
+				</div>
+				<div class="dock-item" data-app-open="chrome">
+					<div class="dock-tooltip">Chrome</div>
+					<div class="dock-icon" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8)">
+						C
+					</div>
+					<div class="dock-dot"></div>
+				</div>
+				<div class="dock-item" data-app-open="vscode">
+					<div class="dock-tooltip">VS Code</div>
+					<div class="dock-icon" style="background: linear-gradient(135deg, #0ea5e9, #0284c7)">
+						&lt;/&gt;
+					</div>
+					<div class="dock-dot"></div>
+				</div>
+				<div class="dock-item" data-app-open="terminal">
+					<div class="dock-tooltip">Terminal</div>
+					<div class="dock-icon" style="background: linear-gradient(135deg, #334155, #0f172a)">
+						&gt;_
+					</div>
+					<div class="dock-dot"></div>
+				</div>
+				<div class="dock-item" id="dock-spotify">
+					<div class="dock-tooltip">Spotify</div>
+					<div class="dock-icon" style="background: linear-gradient(135deg, #22c55e, #15803d)">
+						♫
+					</div>
+					<div class="dock-dot"></div>
+				</div>
+				<div class="dock-item" id="dock-ocr">
+					<div class="dock-tooltip">Screen OCR</div>
+					<div class="dock-icon" style="background: linear-gradient(135deg, #06b6d4, #0891b2)">
+						OCR
+					</div>
+					<div class="dock-dot off"></div>
+				</div>
+				<div class="dock-item" id="dock-settings">
+					<div class="dock-tooltip">Yuki Settings</div>
+					<div class="dock-icon" style="background: linear-gradient(135deg, #64748b, #334155)">
+						⚙
+					</div>
+					<div class="dock-dot off"></div>
+				</div>
+				<div class="dock-sep"></div>
+				<div class="dock-tray">
+					<span style="opacity: 0.85">28°C</span>
+					<span id="dock-batt" style="color: #34d399">84%</span>
+					<div style="text-align: right; line-height: 1.15">
+						<div id="dock-clock">21:24</div>
+						<div style="font-size: 9px; opacity: 0.6">09/12/2026</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ==================== START MENU ==================== -->
+		<div id="start-menu">
+			<input
+				class="text-input"
+				id="sm-search"
+				placeholder="Cari aplikasi, file, atau ketik perintah..."
+			/>
+			<div class="sm-banner">
+				<div>
+					<div style="font-size: 18px; font-weight: 800; letter-spacing: 0.5px">YUKI OS</div>
+					<div style="font-size: 11px; opacity: 0.78" id="sm-greeting-text">
+						Selamat malam, Kak Agik
+					</div>
+				</div>
+				<button class="pill-btn cyan" id="sm-open-omni">Omni-Bar</button>
+			</div>
+			<div class="sm-grid" id="sm-grid"></div>
+			<div class="sm-widgets">
+				<div class="sm-card">
+					<div style="font-size: 10px; opacity: 0.65; margin-bottom: 6px">NOW PLAYING</div>
+					<div style="display: flex; align-items: center; gap: 10px">
+						<div
+							style="
+								width: 42px;
+								height: 42px;
+								border-radius: 10px;
+								background: linear-gradient(135deg, #ec4899, #6366f1);
+								flex-shrink: 0;
+							"
+						></div>
+						<div style="flex: 1; min-width: 0">
+							<div
+								style="
+									font-size: 12px;
+									font-weight: 700;
+									white-space: nowrap;
+									overflow: hidden;
+									text-overflow: ellipsis;
+								"
+								id="sm-track-title"
+							>
+								Starboy
+							</div>
+							<div style="font-size: 10px; opacity: 0.68" id="sm-track-artist">The Weeknd</div>
+						</div>
+						<button class="icon-btn" id="sm-play-btn">▶</button>
+					</div>
+				</div>
+				<div class="sm-card" style="display: flex; flex-direction: column">
+					<div style="font-size: 10px; opacity: 0.65; margin-bottom: 4px">QUICK NOTE</div>
+					<textarea
+						id="sm-note"
+						style="
+							flex: 1;
+							background: transparent;
+							border: none;
+							color: var(--yuki-text);
+							font-family: inherit;
+							font-size: 11px;
+							resize: none;
+							outline: none;
+						"
+						placeholder="Tulis catatan cepat..."
+					></textarea>
+				</div>
+			</div>
+			<div class="sm-footer">
+				<div style="display: flex; align-items: center; gap: 8px">
+					<div
+						style="
+							width: 26px;
+							height: 26px;
+							border-radius: 50%;
+							background: var(--yuki-accent);
+							display: flex;
+							align-items: center;
+							justify-content: center;
+							font-size: 11px;
+							font-weight: 800;
+							color: #fff;
+						"
+					>
+						A
+					</div>
+					<span style="font-size: 12px; font-weight: 600">Kak Agik</span>
+				</div>
+				<div style="display: flex; gap: 6px">
+					<button class="pill-btn" id="sm-settings-btn">Settings</button>
+					<button class="pill-btn" id="sm-sleep-btn">Sleep</button>
+					<button class="pill-btn danger" id="sm-close-btn">Tutup</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- ==================== SETTINGS WINDOW ==================== -->
+		<div id="settings-window">
+			<div class="set-titlebar" id="set-titlebar">
+				<span style="font-size: 12px; font-weight: 800; letter-spacing: 0.8px">YUKI SETTINGS</span>
+				<button class="icon-btn" id="set-close" style="width: 24px; height: 24px">✕</button>
+			</div>
+			<div class="set-body">
+				<div class="set-sidebar" id="set-sidebar">
+					<button class="set-tab active" data-tab="appearance">Appearance</button>
+					<button class="set-tab" data-tab="general">General</button>
+					<button class="set-tab" data-tab="notch">Notch</button>
+					<button class="set-tab" data-tab="dock">Dock</button>
+					<button class="set-tab" data-tab="overlays">Overlays</button>
+					<button class="set-tab" data-tab="prayer">Prayer & Sky</button>
+					<button class="set-tab" data-tab="about">About</button>
+				</div>
+				<div class="set-content" id="set-content"></div>
+			</div>
+		</div>
+
+		<!-- ==================== OCR SNIPPING OVERLAY ==================== -->
+		<div id="ocr-overlay">
+			<div class="ocr-toolbar">
+				<span>Tarik area untuk OCR / Pin Snippet</span>
+				<button class="pill-btn danger" id="ocr-cancel">Batal (Esc)</button>
+			</div>
+			<div id="ocr-rect"></div>
+		</div>
+
+		<!-- ==================== ACADEMIC OMNIBAR MODAL ==================== -->
+		<div id="omnibar-modal">
+			<div
+				style="
+					display: flex;
+					align-items: center;
+					justify-content: space-between;
+					margin-bottom: 10px;
+				"
+			>
+				<span style="font-size: 13px; font-weight: 700">Academic Omni-Bar</span>
+				<button class="icon-btn" id="omni-close" style="width: 24px; height: 24px">✕</button>
+			</div>
+			<input
+				class="text-input"
+				id="omni-input"
+				placeholder="Ketik hitungan (mis: 256 * 18), hex (0xff), atau konversi (100 cm to m)..."
+			/>
+			<div
+				id="omni-result"
+				style="
+					margin-top: 10px;
+					padding: 12px;
+					border-radius: 12px;
+					background: rgba(56, 189, 248, 0.12);
+					border: 1px solid rgba(56, 189, 248, 0.35);
+					font-family: &quot;JetBrains Mono&quot;, monospace;
+					font-size: 14px;
+					font-weight: 700;
+					color: #38bdf8;
+				"
+			>
+				= Siap menghitung...
+			</div>
+		</div>
+
+		<!-- ==================== PRAYER ADZAN MODAL ==================== -->
+		<div id="prayer-modal">
+			<div class="prayer-modal-card">
+				<div
+					class="pill-btn"
+					style="
+						background: rgba(251, 191, 36, 0.2);
+						border-color: rgba(251, 191, 36, 0.5);
+						color: #fbbf24;
+						margin-bottom: 12px;
+					"
+				>
+					Waktu Shalat Masuk
+				</div>
+				<div style="font-size: 22px; font-weight: 800; margin-bottom: 6px">Saatnya Shalat Isya</div>
+				<div style="font-size: 12px; opacity: 0.75; margin-bottom: 16px">
+					Parepare • 19:22 WITA • Jeda Iqamah 10:00
+				</div>
+				<div style="display: flex; justify-content: center; gap: 10px">
+					<button class="pill-btn danger" id="prayer-modal-close">Matikan Adzan</button>
+					<button class="pill-btn" id="prayer-modal-dismiss">Tutup</button>
+				</div>
+			</div>
+		</div>
+
+		<script>
+			(() => {
+				// ==================== STATE ====================
+				const state = {
+					notchOpen: false,
+					mode: "command-center",
+					wifiOn: true,
+					wifiSsid: "Kampus_ITH_5G",
+					btOn: true,
+					btDevice: "AirPods Pro",
+					dnd: false,
+					batterySaver: false,
+					batteryLevel: 84,
+					charging: false,
+					volume: 72,
+					brightness: 100,
+					isPlaying: false,
+					trackIdx: 0,
+					tracks: [
+						{
+							title: "Starboy (feat. Daft Punk)",
+							artist: "The Weeknd",
+							dur: "03:50",
+							lyrics: [
+								"I'm tryna put you in the worst mood, ah",
+								"P1 cleaner than your church shoes, ah",
+								"Look what you've done — I'm a starboy",
+								"Every day a nigga try to test me, ah"
+							]
+						},
+						{
+							title: "Night Changes",
+							artist: "One Direction",
+							dur: "03:46",
+							lyrics: [
+								"Going out tonight, changes into something red",
+								"Her mother doesn't like that kind of dress",
+								"We're only getting older, baby",
+								"Everything that you've ever dreamed of"
+							]
+						}
+					],
+					lyricLine: 2,
+					waterMl: 1500,
+					waterGoal: 2000,
+					timerSec: 25 * 60,
+					timerRunning: false,
+					timerInterval: null,
+					selectedDay: 9,
+					todos: [
+						{ id: 1, text: "Rapikan desain YUKI Notch", done: false },
+						{ id: 2, text: "Upload laporan praktikum KSI Bab 4", done: false },
+						{ id: 3, text: "Push update repo YUKI", done: true }
+					],
+					tasks: [
+						{
+							id: 1,
+							course: "KSI",
+							title: "Laporan Firewall & IDS",
+							due: "Besok 23:59",
+							urgency: "urgent",
+							done: false
+						},
+						{
+							id: 2,
+							course: "RPL",
+							title: "Diagram Sequence & Use Case",
+							due: "3 Hari lagi",
+							urgency: "soon",
+							done: false
+						},
+						{
+							id: 3,
+							course: "AI",
+							title: "Evaluasi Model Klasifikasi",
+							due: "Minggu depan",
+							urgency: "relaxed",
+							done: false
+						}
+					],
+					taskFilter: "all",
+					shelfTab: "files",
+					shelfFiles: [
+						{ name: "Laporan_KSI.pdf", meta: "PDF • 1.2 MB", color: "#ef4444" },
+						{ name: "Mockup_UI.png", meta: "PNG • 840 KB", color: "#38bdf8" },
+						{ name: "Snippet_API.txt", meta: "TEXT • Clip", color: "#22c55e" }
+					],
+					docTab: "docs",
+					docConverted: null,
+					theme: "dark",
+					eyeColor: "#00E5FF",
+					opacity: 0.84,
+					settingsTab: "appearance",
+					lastMouseMove: Date.now()
+				};
+
+				// ==================== DOM REFS ====================
+				const notchAnchor = document.getElementById("notch-anchor");
+				const notchEl = document.getElementById("yuki-notch");
+				const notchBody = document.getElementById("notch-body");
+				const mascotWrap = document.getElementById("mascot-eyes");
+				const eyeL = document.getElementById("eye-left-group");
+				const eyeR = document.getElementById("eye-right-group");
+				const dockStage = document.getElementById("dock-stage");
+				const hudLeft = document.getElementById("hud-left");
+				const hudRight = document.getElementById("hud-right");
+				const mixerDrawer = document.getElementById("mixer-drawer");
+				const startMenu = document.getElementById("start-menu");
+				const settingsWin = document.getElementById("settings-window");
+				const ocrOverlay = document.getElementById("ocr-overlay");
+				const ocrRect = document.getElementById("ocr-rect");
+				const omniModal = document.getElementById("omnibar-modal");
+				const prayerModal = document.getElementById("prayer-modal");
+
+				// ==================== LIVE CLOCK ====================
+				function updateClock() {
+					const d = new Date();
+					const t = d.toTimeString().slice(0, 5);
+					document.getElementById("notch-clock").textContent = t;
+					document.getElementById("dock-clock").textContent = t;
+				}
+				updateClock();
+				setInterval(updateClock, 10000);
+
+				// ==================== MASCOT EYES TRACKING & BLINK ====================
+				document.addEventListener("mousemove", (e) => {
+					state.lastMouseMove = Date.now();
+					mascotWrap.classList.remove("sleeping", "drowsy");
+					const cx = window.innerWidth / 2;
+					const dx = Math.max(-5, Math.min(5, ((e.clientX - cx) / (window.innerWidth / 2)) * 5));
+					const dy = Math.max(-1, Math.min(3.8, ((e.clientY - 18) / window.innerHeight) * 3.8));
+					const tr = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+					eyeL.style.transform = tr;
+					eyeR.style.transform = tr;
+
+					// Edge auto-reveal triggers
+					if (e.clientY >= window.innerHeight - 24) dockStage.classList.add("visible");
+					if (e.clientX <= 16) hudLeft.classList.add("visible");
+					if (e.clientX >= window.innerWidth - 16) hudRight.classList.add("visible");
+				});
+
+				setInterval(() => {
+					if (
+						!mascotWrap.classList.contains("sleeping") &&
+						!mascotWrap.classList.contains("happy") &&
+						!mascotWrap.classList.contains("music-eq")
+					) {
+						mascotWrap.classList.add("blinking");
+						setTimeout(() => mascotWrap.classList.remove("blinking"), 130);
+					}
+				}, 4200);
+
+				setInterval(() => {
+					const idle = Date.now() - state.lastMouseMove;
+					if (idle > 35000) {
+						mascotWrap.classList.add("sleeping");
+						mascotWrap.classList.remove("drowsy");
+					} else if (idle > 18000) {
+						mascotWrap.classList.add("drowsy");
+					}
+				}, 4000);
+
+				mascotWrap.addEventListener("click", (e) => {
+					e.stopPropagation();
+					mascotWrap.classList.add("happy");
+					setTimeout(() => mascotWrap.classList.remove("happy"), 1100);
+				});
+
+				// ==================== AUTO-HIDE EDGE DOCK & HUDS ====================
+				let dockTimer = null,
+					leftTimer = null,
+					rightTimer = null;
+
+				dockStage.addEventListener("mouseenter", () => {
+					clearTimeout(dockTimer);
+					dockStage.classList.add("visible");
+				});
+				dockStage.addEventListener("mouseleave", () => {
+					if (!startMenu.classList.contains("open")) {
+						dockTimer = setTimeout(() => dockStage.classList.remove("visible"), 450);
+					}
+				});
+				document.getElementById("zone-bottom").addEventListener("mouseenter", () => {
+					clearTimeout(dockTimer);
+					dockStage.classList.add("visible");
+				});
+
+				hudLeft.addEventListener("mouseenter", () => {
+					clearTimeout(leftTimer);
+					hudLeft.classList.add("visible");
+				});
+				hudLeft.addEventListener("mouseleave", () => {
+					leftTimer = setTimeout(() => {
+						hudLeft.classList.remove("visible");
+						mixerDrawer.classList.remove("open");
+					}, 450);
+				});
+				document.getElementById("zone-left").addEventListener("mouseenter", () => {
+					clearTimeout(leftTimer);
+					hudLeft.classList.add("visible");
+				});
+
+				hudRight.addEventListener("mouseenter", () => {
+					clearTimeout(rightTimer);
+					hudRight.classList.add("visible");
+				});
+				hudRight.addEventListener("mouseleave", () => {
+					rightTimer = setTimeout(() => hudRight.classList.remove("visible"), 450);
+				});
+				document.getElementById("zone-right").addEventListener("mouseenter", () => {
+					clearTimeout(rightTimer);
+					hudRight.classList.add("visible");
+				});
+
+				// ==================== VOLUME & BRIGHTNESS INTERACTION ====================
+				function setVolume(val) {
+					state.volume = Math.max(0, Math.min(100, Math.round(val)));
+					document.getElementById("vol-fill").style.height = state.volume + "%";
+					document.getElementById("vol-pct-lbl").textContent = state.volume + "%";
+					const ccVol = document.getElementById("cc-vol-range");
+					if (ccVol) ccVol.value = state.volume;
+					const ccVolLbl = document.getElementById("cc-vol-lbl");
+					if (ccVolLbl) ccVolLbl.textContent = state.volume + "%";
+				}
+
+				function setBrightness(val) {
+					state.brightness = Math.max(20, Math.min(100, Math.round(val)));
+					document.getElementById("bright-fill").style.height = state.brightness + "%";
+					document.getElementById("bright-pct-lbl").textContent = state.brightness + "%";
+					document.getElementById("brightness-veil").style.opacity =
+						((100 - state.brightness) / 100) * 0.72;
+					const ccBr = document.getElementById("cc-br-range");
+					if (ccBr) ccBr.value = state.brightness;
+					const ccBrLbl = document.getElementById("cc-br-lbl");
+					if (ccBrLbl) ccBrLbl.textContent = state.brightness + "%";
+				}
+
+				function bindVerticalTrack(el, onChange) {
+					let dragging = false;
+					const calc = (clientY) => {
+						const r = el.getBoundingClientRect();
+						const pct = ((r.bottom - clientY) / r.height) * 100;
+						onChange(Math.max(0, Math.min(100, pct)));
+					};
+					el.addEventListener("mousedown", (e) => {
+						dragging = true;
+						calc(e.clientY);
+					});
+					window.addEventListener("mousemove", (e) => {
+						if (dragging) calc(e.clientY);
+					});
+					window.addEventListener("mouseup", () => {
+						dragging = false;
+					});
+				}
+				bindVerticalTrack(document.getElementById("vol-track"), setVolume);
+				bindVerticalTrack(document.getElementById("bright-track"), setBrightness);
+				document.querySelectorAll(".mixer-track").forEach((tr) => {
+					bindVerticalTrack(tr, (pct) => {
+						tr.firstElementChild.style.height = Math.round(pct) + "%";
+					});
+				});
+				document.getElementById("vol-mixer-toggle").addEventListener("click", () => {
+					mixerDrawer.classList.toggle("open");
+				});
+
+				// ==================== NOTCH OPEN / CLOSE / MODES ====================
+				function openNotch(mode = "command-center") {
+					state.notchOpen = true;
+					state.mode = mode;
+					notchEl.className = `yuki-notch open mode-${mode}`;
+					notchAnchor.classList.add("is-open");
+					renderNotchBody();
+				}
+
+				function closeNotch() {
+					state.notchOpen = false;
+					notchEl.className = `yuki-notch mode-${state.mode}`;
+					notchAnchor.classList.remove("is-open");
+				}
+
+				notchEl.addEventListener("mouseenter", () => {
+					if (!state.notchOpen) notchEl.classList.add("hovered");
+				});
+				notchEl.addEventListener("mouseleave", () => {
+					notchEl.classList.remove("hovered");
+				});
+
+				document.getElementById("notch-header").addEventListener("click", (e) => {
+					e.stopPropagation();
+					if (state.notchOpen) closeNotch();
+					else openNotch("command-center");
+				});
+
+				document.getElementById("desktop-wallpaper").addEventListener("click", () => {
+					if (state.notchOpen) closeNotch();
+					startMenu.classList.remove("open");
+				});
+
+				// Companion bubble clicks
+				document.getElementById("bubble-shelf").addEventListener("click", (e) => {
+					e.stopPropagation();
+					openNotch("shelf");
+				});
+				document.getElementById("bubble-urgent").addEventListener("click", (e) => {
+					e.stopPropagation();
+					openNotch("tracker");
+				});
+				document.getElementById("bubble-music").addEventListener("click", (e) => {
+					e.stopPropagation();
+					openNotch("music");
+				});
+				document.getElementById("bubble-battery").addEventListener("click", (e) => {
+					e.stopPropagation();
+					state.charging = !state.charging;
+					document.getElementById("battery-pct").textContent =
+						(state.charging ? "⚡ " : "") + state.batteryLevel + "%";
+				});
+
+				// ==================== RENDER NOTCH PANELS ====================
+				function fmtTimer(s) {
+					const m = String(Math.floor(s / 60)).padStart(2, "0");
+					const sc = String(s % 60).padStart(2, "0");
+					return `${m}:${sc}`;
+				}
+
+				function syncMediaIndicators() {
+					document.getElementById("notch-mini-viz").classList.toggle("active", state.isPlaying);
+					mascotWrap.classList.toggle("music-eq", state.isPlaying);
+					document.getElementById("sm-play-btn").textContent = state.isPlaying ? "⏸" : "▶";
+					const tr = state.tracks[state.trackIdx];
+					document.getElementById("sm-track-title").textContent = tr.title;
+					document.getElementById("sm-track-artist").textContent = tr.artist;
+				}
+
+				function renderNotchBody() {
+					const m = state.mode;
+					if (m === "command-center") {
+						notchBody.innerHTML = `
+        <div class="cc-pills">
+          <div class="cc-tile ${state.wifiOn ? "active" : ""}" id="cc-wifi">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01" stroke-linecap="round"/></svg>
+            <div class="cc-tile-info">
+              <span class="cc-tile-title">Wi-Fi</span>
+              <span class="cc-tile-sub">${state.wifiOn ? state.wifiSsid : "Off"}</span>
+            </div>
+            <button class="cc-more" id="cc-wifi-more">›</button>
+          </div>
+          <div class="cc-tile ${state.btOn ? "active" : ""}" id="cc-bt">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>
+            <div class="cc-tile-info">
+              <span class="cc-tile-title">Bluetooth</span>
+              <span class="cc-tile-sub">${state.btOn ? state.btDevice : "Off"}</span>
+            </div>
+            <button class="cc-more" id="cc-bt-more">›</button>
+          </div>
+        </div>
+        <div class="cc-circles">
+          <button class="cc-circle ${state.dnd ? "active" : ""}" id="cc-dnd" title="Focus / DND">🌙</button>
+          <button class="cc-circle ${state.batterySaver ? "active" : ""}" id="cc-saver" title="Battery Saver">🔋</button>
+          <button class="cc-circle" id="cc-pet" title="Mascot Happy">✨</button>
+          <button class="cc-circle" id="cc-music" title="Media Player">♫</button>
+          <button class="cc-circle" id="cc-shelf-btn" title="Shelf">📥</button>
+          <button class="cc-circle" id="cc-settings" title="Yuki Settings">⚙</button>
+          <button class="cc-circle" id="cc-close-btn" title="Collapse">✕</button>
+        </div>
+        <div class="cc-nav-grid">
+          <button class="cc-nav-btn" data-open="todo" title="To-Do List">✓</button>
+          <button class="cc-nav-btn" data-open="tracker" title="Tugas & Deadline">📋</button>
+          <button class="cc-nav-btn" data-open="calendar" title="Calendar & Timer">📅</button>
+          <button class="cc-nav-btn" data-open="water" title="Water Reminder" style="color:#38bdf8;">💧</button>
+          <button class="cc-nav-btn" data-open="converter" title="Doc Tools">📄</button>
+          <button class="cc-nav-btn" data-open="prayer" title="Jadwal Shalat" style="color:#fbbf24;">☀</button>
+          <button class="cc-nav-btn" id="cc-ocr-btn" title="Screen OCR" style="color:#38bdf8;">✂</button>
+        </div>
+        <div class="cc-slider-row">
+          <span style="font-size:12px;">🔊</span>
+          <input type="range" min="0" max="100" value="${state.volume}" class="cc-range" id="cc-vol-range" />
+          <span class="mono-val" id="cc-vol-lbl">${state.volume}%</span>
+        </div>
+        <div class="cc-slider-row">
+          <span style="font-size:12px;color:#fbbf24;">☀</span>
+          <input type="range" min="20" max="100" value="${state.brightness}" class="cc-range" id="cc-br-range" />
+          <span class="mono-val" id="cc-br-lbl">${state.brightness}%</span>
+        </div>
+      `;
+						document.getElementById("cc-wifi").onclick = () => {
+							state.wifiOn = !state.wifiOn;
+							renderNotchBody();
+						};
+						document.getElementById("cc-wifi-more").onclick = (e) => {
+							e.stopPropagation();
+							openNotch("wifi");
+						};
+						document.getElementById("cc-bt").onclick = () => {
+							state.btOn = !state.btOn;
+							renderNotchBody();
+						};
+						document.getElementById("cc-bt-more").onclick = (e) => {
+							e.stopPropagation();
+							openNotch("bluetooth");
+						};
+						document.getElementById("cc-dnd").onclick = () => {
+							state.dnd = !state.dnd;
+							renderNotchBody();
+						};
+						document.getElementById("cc-saver").onclick = () => {
+							state.batterySaver = !state.batterySaver;
+							renderNotchBody();
+						};
+						document.getElementById("cc-pet").onclick = () => {
+							closeNotch();
+							mascotWrap.classList.add("happy");
+							setTimeout(() => mascotWrap.classList.remove("happy"), 1200);
+						};
+						document.getElementById("cc-music").onclick = () => openNotch("music");
+						document.getElementById("cc-shelf-btn").onclick = () => openNotch("shelf");
+						document.getElementById("cc-settings").onclick = () => {
+							closeNotch();
+							openSettings();
+						};
+						document.getElementById("cc-close-btn").onclick = () => closeNotch();
+						document.getElementById("cc-ocr-btn").onclick = () => {
+							closeNotch();
+							startOcr();
+						};
+						notchBody.querySelectorAll("[data-open]").forEach((btn) => {
+							btn.onclick = () => openNotch(btn.dataset.open);
+						});
+						document.getElementById("cc-vol-range").oninput = (e) => setVolume(e.target.value);
+						document.getElementById("cc-br-range").oninput = (e) => setBrightness(e.target.value);
+					} else if (m === "wifi") {
+						const nets = ["Kampus_ITH_5G", "Kost_Agik_Fiber", "iPhone Hotspot", "Lab_RPL_2.4G"];
+						notchBody.innerHTML = `
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <button class="icon-btn" id="back-cc">←</button>
+            <span class="panel-title">Wi-Fi Networks</span>
+          </div>
+          <button class="pill-btn ${state.wifiOn ? "primary" : ""}" id="toggle-wifi">${state.wifiOn ? "ON" : "OFF"}</button>
+        </div>
+        <div class="item-list">
+          ${nets
+						.map(
+							(n) => `
+            <div class="list-row clickable" data-ssid="${n}">
+              <div><div style="font-weight:600;">${n}</div><div style="font-size:10px;opacity:0.65;">${state.wifiOn && state.wifiSsid === n ? "Connected • Secured" : "Available"}</div></div>
+              <span style="color:${state.wifiOn && state.wifiSsid === n ? "#34d399" : "inherit"};font-weight:700;">${state.wifiOn && state.wifiSsid === n ? "✓" : "›"}</span>
+            </div>
+          `
+						)
+						.join("")}
+        </div>
+      `;
+						document.getElementById("back-cc").onclick = () => openNotch("command-center");
+						document.getElementById("toggle-wifi").onclick = () => {
+							state.wifiOn = !state.wifiOn;
+							renderNotchBody();
+						};
+						notchBody.querySelectorAll("[data-ssid]").forEach((r) => {
+							r.onclick = () => {
+								state.wifiOn = true;
+								state.wifiSsid = r.dataset.ssid;
+								renderNotchBody();
+							};
+						});
+					} else if (m === "bluetooth") {
+						const devs = [
+							["AirPods Pro", "88% • Audio"],
+							["MX Master 3S", "Connected • Mouse"],
+							["Keychron K2", "Paired • Keyboard"]
+						];
+						notchBody.innerHTML = `
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <button class="icon-btn" id="back-cc">←</button>
+            <span class="panel-title">Bluetooth Devices</span>
+          </div>
+          <button class="pill-btn ${state.btOn ? "primary" : ""}" id="toggle-bt">${state.btOn ? "ON" : "OFF"}</button>
+        </div>
+        <div class="item-list">
+          ${devs
+						.map(
+							([d, sub]) => `
+            <div class="list-row clickable" data-dev="${d}">
+              <div><div style="font-weight:600;">${d}</div><div style="font-size:10px;opacity:0.65;">${sub}</div></div>
+              <span style="color:${state.btOn && state.btDevice === d ? "#38bdf8" : "inherit"};font-weight:700;">${state.btOn && state.btDevice === d ? "Connected" : "Pair"}</span>
+            </div>
+          `
+						)
+						.join("")}
+        </div>
+      `;
+						document.getElementById("back-cc").onclick = () => openNotch("command-center");
+						document.getElementById("toggle-bt").onclick = () => {
+							state.btOn = !state.btOn;
+							renderNotchBody();
+						};
+						notchBody.querySelectorAll("[data-dev]").forEach((r) => {
+							r.onclick = () => {
+								state.btOn = true;
+								state.btDevice = r.dataset.dev;
+								renderNotchBody();
+							};
+						});
+					} else if (m === "music") {
+						const tr = state.tracks[state.trackIdx];
+						notchBody.innerHTML = `
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+          <div style="width:54px;height:54px;border-radius:12px;background:linear-gradient(135deg,#ec4899,#6366f1);flex-shrink:0;"></div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${tr.title}</div>
+            <div style="font-size:11px;opacity:0.68;">${tr.artist} • Spotify</div>
+          </div>
+          <button class="pill-btn cyan" id="open-lyrics">Lyrics</button>
+        </div>
+        <div style="height:4px;border-radius:99px;background:rgba(255,255,255,0.16);overflow:hidden;margin-bottom:4px;">
+          <div style="width:46%;height:100%;background:#fff;border-radius:99px;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;opacity:0.6;font-family:'JetBrains Mono',monospace;margin-bottom:10px;">
+          <span>01:42</span><span>${tr.dur}</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:14px;">
+          <button class="icon-btn" id="m-prev">⏮</button>
+          <button class="pill-btn primary" id="m-play" style="padding:6px 18px;">${state.isPlaying ? "⏸ Pause" : "▶ Play"}</button>
+          <button class="icon-btn" id="m-next">⏭</button>
+          <button class="icon-btn" id="back-cc" title="Command Center">☰</button>
+        </div>
+      `;
+						document.getElementById("m-play").onclick = () => {
+							state.isPlaying = !state.isPlaying;
+							syncMediaIndicators();
+							renderNotchBody();
+						};
+						document.getElementById("m-prev").onclick = () => {
+							state.trackIdx = (state.trackIdx + state.tracks.length - 1) % state.tracks.length;
+							syncMediaIndicators();
+							renderNotchBody();
+						};
+						document.getElementById("m-next").onclick = () => {
+							state.trackIdx = (state.trackIdx + 1) % state.tracks.length;
+							syncMediaIndicators();
+							renderNotchBody();
+						};
+						document.getElementById("open-lyrics").onclick = () => openNotch("lyrics");
+						document.getElementById("back-cc").onclick = () => openNotch("command-center");
+					} else if (m === "lyrics") {
+						const tr = state.tracks[state.trackIdx];
+						notchBody.innerHTML = `
+        <div style="display:grid;grid-template-columns:165px 1fr;gap:14px;align-items:center;">
+          <div style="display:flex;flex-direction:column;gap:8px;border-right:1px solid var(--yuki-border);padding-right:12px;">
+            <div style="font-size:13px;font-weight:700;">${tr.title}</div>
+            <div style="font-size:11px;opacity:0.65;">${tr.artist}</div>
+            <div style="display:flex;gap:6px;margin-top:4px;">
+              <button class="pill-btn" id="back-music">← Player</button>
+              <button class="pill-btn primary" id="lyr-play">${state.isPlaying ? "⏸" : "▶"}</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            ${tr.lyrics
+							.map(
+								(line, i) => `
+              <div data-li="${i}" style="cursor:pointer;font-size:${i === state.lyricLine ? "14.5px" : "12px"};font-weight:${i === state.lyricLine ? "700" : "500"};color:${i === state.lyricLine ? "#38bdf8" : "var(--yuki-text-muted)"};opacity:${i === state.lyricLine ? 1 : 0.55};">${line}</div>
+            `
+							)
+							.join("")}
+          </div>
+        </div>
+      `;
+						document.getElementById("back-music").onclick = () => openNotch("music");
+						document.getElementById("lyr-play").onclick = () => {
+							state.isPlaying = !state.isPlaying;
+							syncMediaIndicators();
+							renderNotchBody();
+						};
+						notchBody.querySelectorAll("[data-li]").forEach((el) => {
+							el.onclick = () => {
+								state.lyricLine = Number(el.dataset.li);
+								renderNotchBody();
+							};
+						});
+					} else if (m === "calendar") {
+						const days = Array.from({ length: 31 }, (_, i) => i + 1);
+						notchBody.innerHTML = `
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <button class="icon-btn" id="back-cc">←</button>
+            <span class="panel-title">Calendar & Timer — Des 2026</span>
+          </div>
+          <span class="pill-btn" style="font-size:10px;">Tgl ${state.selectedDay} Des</span>
+        </div>
+        <div class="cal-split">
+          <div class="cal-box">
+            <div class="cal-grid">
+              ${["S", "S", "R", "K", "J", "S", "M"].map((d) => `<div class="cal-day-hdr">${d}</div>`).join("")}
+              <div></div>
+              ${days.map((d) => `<div class="cal-cell ${d === state.selectedDay ? "today" : ""} ${[9, 10, 12, 18].includes(d) ? "has-dot" : ""}" data-day="${d}">${d}</div>`).join("")}
+            </div>
+          </div>
+          <div class="cal-box" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="font-size:11px;font-weight:700;text-align:center;color:#fbbf24;">POMODORO TIMER</div>
+            <div class="timer-display" id="timer-val">${fmtTimer(state.timerSec)}</div>
+            <div style="display:flex;justify-content:center;gap:6px;margin-bottom:8px;">
+              ${[5, 15, 25, 50].map((min) => `<button class="pill-btn" data-min="${min}" style="padding:3px 8px;font-size:10px;">${min}m</button>`).join("")}
+            </div>
+            <div style="display:flex;justify-content:center;gap:8px;">
+              <button class="pill-btn primary" id="timer-toggle">${state.timerRunning ? "⏸ Pause" : "▶ Start"}</button>
+              <button class="pill-btn" id="timer-reset">↺ Reset</button>
+            </div>
+          </div>
+        </div>
+      `;
+						document.getElementById("back-cc").onclick = () => openNotch("command-center");
+						notchBody.querySelectorAll("[data-day]").forEach((c) => {
+							c.onclick = () => {
+								state.selectedDay = Number(c.dataset.day);
+								renderNotchBody();
+							};
+						});
+						notchBody.querySelectorAll("[data-min]").forEach((b) => {
+							b.onclick = () => {
+								state.timerSec = Number(b.dataset.min) * 60;
+								updateTimerUi();
+								renderNotchBody();
+							};
+						});
+						document.getElementById("timer-toggle").onclick = () => toggleTimer();
+						document.getElementById("timer-reset").onclick = () => {
+							stopTimer();
+							state.timerSec = 25 * 60;
+							updateTimerUi();
+							renderNotchBody();
+						};
+					} else if (m === "todo") {
+						const doneCount = state.todos.filter((t) => t.done).length;
+						notchBody.innerHTML = `
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <button class="icon-btn" id="back-cc">←</button>
+            <span class="panel-title">To-Do List (${doneCount}/${state.todos.length})</span>
+          </div>
+          <button class="pill-btn" id="todo-clear">Clear Done</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:10px;">
+          <input class="text-input" id="todo-new-input" placeholder="Tambah tugas baru..." />
+          <button class="pill-btn primary" id="todo-add-btn">+ Add</button>
+        </div>
+        <div class="item-list">
+          ${state.todos
+						.map(
+							(t) => `
+            <div class="list-row">
+              <div class="clickable" data-tid="${t.id}" style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer;">
+                <span style="width:16px;height:16px;border-radius:5px;border:1px solid var(--yuki-border);background:${t.done ? "#22c55e" : "transparent"};display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#fff;">${t.done ? "✓" : ""}</span>
+                <span style="${t.done ? "text-decoration:line-through;opacity:0.5;" : ""}">${t.text}</span>
+              </div>
+              <button class="icon-btn" data-del="${t.id}" style="width:22px;height:22px;font-size:10px;">✕</button>
+            </div>
+          `
+						)
+						.join("")}
+        </div>
+      `;
+						document.getElementById("back-cc").onclick = () => openNotch("command-center");
+						const addTodo = () => {
+							const inp = document.getElementById("todo-new-input");
+							if (inp.value.trim()) {
+								state.todos.unshift({ id: Date.now(), text: inp.value.trim(), done: false });
+								renderNotchBody();
+							}
+						};
+						document.getElementById("todo-add-btn").onclick = addTodo;
+						document.getElementById("todo-new-input").onkeydown = (e) => {
+							if (e.key === "Enter") addTodo();
+						};
+						document.getElementById("todo-clear").onclick = () => {
+							state.todos = state.todos.filter((t) => !t.done);
+							renderNotchBody();
+						};
+						notchBody.querySelectorAll("[data-tid]").forEach((el) => {
+							el.onclick = () => {
+								const it = state.todos.find((x) => x.id === Number(el.dataset.tid));
+								if (it) {
+									it.done = !it.done;
+									renderNotchBody();
+								}
+							};
+						});
+						notchBody.querySelectorAll("[data-del]").forEach((el) => {
+							el.onclick = () => {
+								state.todos = state.todos.filter((x) => x.id !== Number(el.dataset.del));
+								renderNotchBody();
+							};
+						});
+					} else if (m === "tracker") {
+						const filtered = state.tasks.filter((t) =>
+							state.taskFilter === "all"
+								? true
+								: state.taskFilter === "urgent"
+									? t.urgency === "urgent" && !t.done
+									: t.done
+						);
+						notchBody.innerHTML = `
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <button class="icon-btn" id="back-cc">←</button>
+            <span class="panel-title">Tugas & Deadline</span>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button class="pill-btn ${state.taskFilter === "all" ? "primary" : ""}" data-tf="all">Semua</button>
+            <button class="pill-btn ${state.taskFilter === "urgent" ? "danger" : ""}" data-tf="urgent">Urgent</button>
+            <button class="pill-btn ${state.taskFilter === "done" ? "cyan" : ""}" data-tf="done">Selesai</button>
+          </div>
+        </div>
+        <div class="item-list">
+          ${filtered
+						.map(
+							(t) => `
+            <div class="list-row clickable" data-tk="${t.id}">
+              <div>
+                <div style="font-weight:700;${t.done ? "text-decoration:line-through;opacity:0.5;" : ""}">${t.course} • ${t.title}</div>
+                <div style="font-size:10px;opacity:0.65;">${t.due}</div>
+              </div>
+              <span class="pill-btn ${t.done ? "cyan" : t.urgency === "urgent" ? "danger" : ""}" style="font-size:10px;">${t.done ? "Selesai" : t.urgency === "urgent" ? "Urgent" : "Aktif"}</span>
+            </div>
+          `
+						)
+						.join("")}
+        </div>
+      `;
+						document.getElementById("back-cc").onclick = () => openNotch("command-center");
+						notchBody.querySelectorAll("[data-tf]").forEach((b) => {
+							b.onclick = () => {
+								state.taskFilter = b.dataset.tf;
+								renderNotchBody();
+							};
+						});
+						notchBody.querySelectorAll("[data-tk]").forEach((r) => {
+							r.onclick = () => {
+								const it = state.tasks.find((x) => x.id === Number(r.dataset.tk));
+								if (it) {
+									it.done = !it.done;
+									renderNotchBody();
+								}
+							};
+						});
+					} else if (m === "water") {
+						const pct = Math.min(100, Math.round((state.waterMl / state.waterGoal) * 100));
+						const dash = 226;
+						const offset = dash - (dash * pct) / 100;
+						notchBody.innerHTML = `
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <button class="icon-btn" id="back-cc">←</button>
+            <span class="panel-title">Target Air 2.0 Liter</span>
+          </div>
+          <button class="pill-btn" id="w-reset">Reset</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:18px;">
+          <svg width="86" height="86" viewBox="0 0 86 86">
+            <circle cx="43" cy="43" r="36" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="7"/>
+            <circle cx="43" cy="43" r="36" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"
+              stroke-dasharray="${dash}" stroke-dashoffset="${offset}" transform="rotate(-90 43 43)" style="transition:stroke-dashoffset 0.35s ease;"/>
+            <text x="43" y="47" text-anchor="middle" fill="currentColor" font-size="16" font-weight="800" font-family="JetBrains Mono">${pct}%</text>
+          </svg>
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:700;margin-bottom:4px;">${(state.waterMl / 1000).toFixed(2)}L / 2.0L</div>
+            <div style="font-size:11px;opacity:0.7;margin-bottom:10px;">${state.waterMl >= state.waterGoal ? "Target hari ini tercapai!" : `Kurang ${state.waterGoal - state.waterMl} ml lagi`}</div>
+            <div style="display:flex;gap:8px;">
+              <button class="pill-btn cyan" id="w-250">+250 ml</button>
+              <button class="pill-btn primary" id="w-500">+500 ml</button>
+            </div>
+          </div>
+        </div>
+      `;
+						document.getElementById("back-cc").onclick = () => openNotch("command-center");
+						const updateWater = (delta) => {
+							state.waterMl = delta === 0 ? 0 : Math.min(3500, state.waterMl + delta);
+							document.getElementById("hover-water-pct").textContent =
+								Math.min(100, Math.round((state.waterMl / state.waterGoal) * 100)) + "%";
+							renderNotchBody();
+						};
+						document.getElementById("w-250").onclick = () => updateWater(250);
+						document.getElementById("w-500").onclick = () => updateWater(500);
+						document.getElementById("w-reset").onclick = () => updateWater(0);
+					} else if (m === "shelf") {
+						notchBody.innerHTML = `
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <button class="icon-btn" id="back-cc">←</button>
+            <span class="panel-title">YUKI Shelf</span>
+          </div>
+          <div class="seg-tabs" style="width:210px;">
+            <button class="seg-tab ${state.shelfTab === "files" ? "active" : ""}" data-st="files">Files</button>
+            <button class="seg-tab ${state.shelfTab === "clipboard" ? "active" : ""}" data-st="clipboard">Clipboard</button>
+            <button class="seg-tab ${state.shelfTab === "snippets" ? "active" : ""}" data-st="snippets">Snippets</button>
+          </div>
+        </div>
+        ${
+					state.shelfTab === "files"
+						? `
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+            ${state.shelfFiles
+							.map(
+								(f) => `
+              <div style="padding:10px;border-radius:12px;background:var(--yuki-group-bg);border:1px solid var(--yuki-border);">
+                <div style="font-size:10px;font-weight:800;color:${f.color};margin-bottom:4px;">${f.meta.split(" ")[0]}</div>
+                <div style="font-size:11px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</div>
+                <div style="font-size:9px;opacity:0.6;margin-top:2px;">${f.meta}</div>
+              </div>
+            `
+							)
+							.join("")}
+          </div>
+        `
+						: state.shelfTab === "clipboard"
+							? `
+          <div class="item-list">
+            <div class="list-row"><span>https://github.com/agiksopan/yuki</span><button class="pill-btn">Salin</button></div>
+            <div class="list-row"><span>Muhammad Dirga Sopan — 241031013</span><button class="pill-btn">Salin</button></div>
+          </div>
+        `
+							: `
+          <div class="item-list">
+            <div class="list-row"><span><strong>LaTeX</strong> • \\sum_{i=1}^{n} x_i</span><button class="pill-btn cyan">Copy</button></div>
+            <div class="list-row"><span><strong>IEEE</strong> • [1] Author, "Title", 2026.</span><button class="pill-btn cyan">Copy</button></div>
+          </div>
+        `
+				}
+      `;
+						document.getElementById("back-cc").onclick = () => openNotch("command-center");
+						notchBody.querySelectorAll("[data-st]").forEach((b) => {
+							b.onclick = () => {
+								state.shelfTab = b.dataset.st;
+								renderNotchBody();
+							};
+						});
+					} else if (m === "converter") {
+						notchBody.innerHTML = `
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <button class="icon-btn" id="back-cc">←</button>
+            <span class="panel-title">Doc Tools & Converter</span>
+          </div>
+          <button class="pill-btn cyan" id="open-omni-from-doc">Academic Omni-Bar</button>
+        </div>
+        <div style="padding:16px;border-radius:14px;border:1.5px dashed rgba(56,189,248,0.45);background:rgba(56,189,248,0.08);text-align:center;margin-bottom:10px;">
+          <div style="font-size:12px;font-weight:700;margin-bottom:4px;">${state.docConverted ? state.docConverted : "Drop file untuk Convert / Compress"}</div>
+          <div style="font-size:10px;opacity:0.7;">PDF ↔ DOCX • PNG → WEBP • Compress PDF &lt; 2MB</div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;">
+          <button class="pill-btn primary" id="cv-docx">PDF → DOCX</button>
+          <button class="pill-btn" id="cv-comp">Kompres PDF</button>
+          <button class="pill-btn cyan" id="cv-ocr">Screen OCR</button>
+        </div>
+      `;
+						document.getElementById("back-cc").onclick = () => openNotch("command-center");
+						document.getElementById("open-omni-from-doc").onclick = () => {
+							closeNotch();
+							openOmni();
+						};
+						document.getElementById("cv-docx").onclick = () => {
+							state.docConverted = "✓ Laporan_KSI.docx berhasil dikonversi";
+							renderNotchBody();
+						};
+						document.getElementById("cv-comp").onclick = () => {
+							state.docConverted = "✓ Laporan_KSI_compressed.pdf (480 KB)";
+							renderNotchBody();
+						};
+						document.getElementById("cv-ocr").onclick = () => {
+							closeNotch();
+							startOcr();
+						};
+					} else if (m === "prayer") {
+						notchBody.innerHTML = `
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <button class="icon-btn" id="back-cc">←</button>
+            <span class="panel-title">Jadwal Shalat & Langit Dinamis</span>
+          </div>
+          <button class="pill-btn" id="preview-adzan" style="color:#fbbf24;">Tes Adzan</button>
+        </div>
+        <div class="prayer-banner">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:10px;opacity:0.8;">Parepare, ID • 28°C Berawan</div>
+              <div style="font-size:15px;font-weight:800;margin-top:2px;">Menuju Isya — 01:12:40</div>
+            </div>
+            <span class="pill-btn" style="background:rgba(255,255,255,0.16);border:none;color:#fff;">19:22 WITA</span>
+          </div>
+          <svg width="100%" height="44" viewBox="0 0 400 50" style="margin-top:6px;">
+            <path d="M 10 44 Q 200 -6 390 44" fill="none" stroke="rgba(255,255,255,0.3)" stroke-dasharray="4 4" stroke-width="1.5"/>
+            <circle cx="310" cy="24" r="7" fill="#fde68a" />
+          </svg>
+        </div>
+        <div class="prayer-chips">
+          ${[
+						["Subuh", "04:41", false],
+						["Dzuhur", "12:04", false],
+						["Ashar", "15:26", false],
+						["Maghrib", "18:10", false],
+						["Isya", "19:22", true]
+					]
+						.map(
+							([nm, tm, nx]) => `
+            <div class="prayer-chip ${nx ? "next" : ""}">
+              <div style="font-size:10px;opacity:0.75;">${nm}</div>
+              <div style="font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;">${tm}</div>
+            </div>
+          `
+						)
+						.join("")}
+        </div>
+      `;
+						document.getElementById("back-cc").onclick = () => openNotch("command-center");
+						document.getElementById("preview-adzan").onclick = () => {
+							closeNotch();
+							prayerModal.classList.add("open");
+						};
+					}
+				}
+
+				// ==================== TIMER ENGINE ====================
+				function updateTimerUi() {
+					const pill = document.getElementById("notch-pill-timer");
+					const txt = document.getElementById("notch-pill-timer-txt");
+					txt.textContent = fmtTimer(state.timerSec);
+					pill.classList.toggle("active", state.timerRunning);
+					const val = document.getElementById("timer-val");
+					if (val) val.textContent = fmtTimer(state.timerSec);
+				}
+				function stopTimer() {
+					state.timerRunning = false;
+					if (state.timerInterval) {
+						clearInterval(state.timerInterval);
+						state.timerInterval = null;
+					}
+				}
+				function toggleTimer() {
+					if (state.timerRunning) {
+						stopTimer();
+					} else {
+						state.timerRunning = true;
+						state.timerInterval = setInterval(() => {
+							if (state.timerSec > 0) {
+								state.timerSec--;
+								updateTimerUi();
+							} else {
+								stopTimer();
+								updateTimerUi();
+							}
+						}, 1000);
+					}
+					updateTimerUi();
+					renderNotchBody();
+				}
+
+				// ==================== START MENU ====================
+				const smApps = [
+					["VS Code", "#0ea5e9", "</>"],
+					["Chrome", "#3b82f6", "C"],
+					["Figma", "#ec4899", "Fg"],
+					["Spotify", "#22c55e", "♫"],
+					["Terminal", "#334155", ">_"],
+					["Files", "#f59e0b", "F"],
+					["Discord", "#6366f1", "D"],
+					["Notion", "#475569", "N"],
+					["Calendar", "#ef4444", "📅"],
+					["To-Do", "#10b981", "✓"],
+					["Doc Tools", "#8b5cf6", "📄"],
+					["Settings", "#64748b", "⚙"]
+				];
+				document.getElementById("sm-grid").innerHTML = smApps
+					.map(
+						([nm, cl, gl]) => `
+    <div class="sm-app" data-smapp="${nm}">
+      <div class="sm-app-ic" style="background:${cl};">${gl}</div>
+      <span>${nm}</span>
+    </div>
+  `
+					)
+					.join("");
+				document.querySelectorAll("[data-smapp]").forEach((el) => {
+					el.onclick = () => {
+						const a = el.dataset.smapp;
+						startMenu.classList.remove("open");
+						if (a === "Settings") openSettings();
+						else if (a === "Spotify") openNotch("music");
+						else if (a === "Calendar") openNotch("calendar");
+						else if (a === "To-Do") openNotch("todo");
+						else if (a === "Doc Tools") openNotch("converter");
+					};
+				});
+
+				document.getElementById("dock-start").onclick = (e) => {
+					e.stopPropagation();
+					startMenu.classList.toggle("open");
+				};
+				document.getElementById("dock-spotify").onclick = () => openNotch("music");
+				document.getElementById("dock-ocr").onclick = () => startOcr();
+				document.getElementById("dock-settings").onclick = () => openSettings();
+				document.getElementById("sm-settings-btn").onclick = () => {
+					startMenu.classList.remove("open");
+					openSettings();
+				};
+				document.getElementById("sm-close-btn").onclick = () => startMenu.classList.remove("open");
+				document.getElementById("sm-sleep-btn").onclick = () => {
+					startMenu.classList.remove("open");
+					mascotWrap.classList.add("sleeping");
+				};
+				document.getElementById("sm-open-omni").onclick = () => {
+					startMenu.classList.remove("open");
+					openOmni();
+				};
+				document.getElementById("sm-play-btn").onclick = () => {
+					state.isPlaying = !state.isPlaying;
+					syncMediaIndicators();
+				};
+
+				// ==================== SETTINGS WINDOW ====================
+				function openSettings() {
+					settingsWin.classList.add("open");
+					renderSettingsTab();
+				}
+				document.getElementById("set-close").onclick = () => settingsWin.classList.remove("open");
+				document.querySelectorAll(".set-tab").forEach((btn) => {
+					btn.onclick = () => {
+						state.settingsTab = btn.dataset.tab;
+						document
+							.querySelectorAll(".set-tab")
+							.forEach((b) => b.classList.toggle("active", b === btn));
+						renderSettingsTab();
+					};
+				});
+
+				function applyThemeMode(mode) {
+					state.theme = mode;
+					document.documentElement.classList.remove("theme-dark", "theme-light", "theme-pink");
+					document.documentElement.classList.add(`theme-${mode}`);
+				}
+
+				function renderSettingsTab() {
+					const c = document.getElementById("set-content");
+					const t = state.settingsTab;
+					if (t === "appearance") {
+						c.innerHTML = `
+        <div style="font-size:15px;font-weight:700;">Appearance</div>
+        <div class="set-row">
+          <span>Theme Mode</span>
+          <div style="display:flex;gap:6px;">
+            ${["dark", "light", "pink"].map((m) => `<button class="pill-btn ${state.theme === m ? "primary" : ""}" data-th="${m}">${m[0].toUpperCase() + m.slice(1)}</button>`).join("")}
+          </div>
+        </div>
+        <div class="set-row">
+          <span>Mascot Eye Color</span>
+          <div style="display:flex;gap:6px;">
+            <button class="pill-btn ${state.eyeColor === "#00E5FF" ? "cyan" : ""}" data-eye="#00E5FF">Cyan</button>
+            <button class="pill-btn ${state.eyeColor === "#FFFFFF" ? "primary" : ""}" data-eye="#FFFFFF">White</button>
+            <button class="pill-btn ${state.eyeColor === "#F472B6" ? "primary" : ""}" data-eye="#F472B6">Pink</button>
+            <button class="pill-btn ${state.eyeColor === "#34D399" ? "primary" : ""}" data-eye="#34D399">Mint</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <span>Brightness</span>
+          <input type="range" min="20" max="100" value="${state.brightness}" id="set-br" style="width:160px;accent-color:var(--yuki-accent);" />
+        </div>
+      `;
+						c.querySelectorAll("[data-th]").forEach((b) => {
+							b.onclick = () => {
+								applyThemeMode(b.dataset.th);
+								renderSettingsTab();
+							};
+						});
+						c.querySelectorAll("[data-eye]").forEach((b) => {
+							b.onclick = () => {
+								state.eyeColor = b.dataset.eye;
+								document.documentElement.style.setProperty("--yuki-eye-color", state.eyeColor);
+								renderSettingsTab();
+							};
+						});
+						document.getElementById("set-br").oninput = (e) => setBrightness(e.target.value);
+					} else if (t === "general") {
+						c.innerHTML = `
+        <div style="font-size:15px;font-weight:700;">General</div>
+        <div class="set-row"><span>Launch at Login</span><span class="pill-btn primary">On</span></div>
+        <div class="set-row"><span>24-Hour Time</span><span class="pill-btn primary">On</span></div>
+        <div class="set-row"><span>Start Menu Greeting</span><input class="text-input" id="set-greet" value="Selamat malam, Kak Agik" style="width:210px;" /></div>
+      `;
+						document.getElementById("set-greet").oninput = (e) => {
+							document.getElementById("sm-greeting-text").textContent = e.target.value;
+						};
+					} else if (t === "notch") {
+						c.innerHTML = `
+        <div style="font-size:15px;font-weight:700;">Notch</div>
+        <div class="set-row"><span>Mascot Eyes Global Cursor Tracking</span><span class="pill-btn cyan">Active</span></div>
+        <div class="set-row"><span>Companion Bubbles (Shelf, Battery, Urgent)</span><span class="pill-btn primary">Enabled</span></div>
+        <div class="set-row"><span>Synced Lyrics (LRCLIB)</span><span class="pill-btn primary">Enabled</span></div>
+      `;
+					} else if (t === "dock") {
+						c.innerHTML = `
+        <div style="font-size:15px;font-weight:700;">Dock</div>
+        <div class="set-row"><span>Auto-Hide on Edge</span><span class="pill-btn primary">Enabled</span></div>
+        <div class="set-row"><span>Hover Magnification</span><span class="pill-btn primary">Enabled</span></div>
+        <div class="set-row"><span>Replace Native Windows Taskbar</span><span class="pill-btn cyan">Active</span></div>
+      `;
+					} else if (t === "overlays") {
+						c.innerHTML = `
+        <div style="font-size:15px;font-weight:700;">Overlays</div>
+        <div class="set-row"><span>Left Edge Volume HUD + App Mixer</span><span class="pill-btn primary">Enabled</span></div>
+        <div class="set-row"><span>Right Edge Brightness HUD</span><span class="pill-btn primary">Enabled</span></div>
+        <div class="set-row"><span>Screen Region OCR & Pinned Cards</span><span class="pill-btn cyan">Ready</span></div>
+      `;
+					} else if (t === "prayer") {
+						c.innerHTML = `
+        <div style="font-size:15px;font-weight:700;">Prayer & Sky</div>
+        <div class="set-row"><span>Lokasi</span><span class="pill-btn">Parepare, Sulawesi Selatan</span></div>
+        <div class="set-row"><span>Metode Perhitungan</span><span class="pill-btn">Kemenag RI</span></div>
+        <div class="set-row"><span>Preview Modal Adzan</span><button class="pill-btn" id="set-test-adzan" style="color:#fbbf24;">Tes Adzan</button></div>
+      `;
+						document.getElementById("set-test-adzan").onclick = () => {
+							settingsWin.classList.remove("open");
+							prayerModal.classList.add("open");
+						};
+					} else {
+						c.innerHTML = `
+        <div style="font-size:15px;font-weight:700;">About YUKI</div>
+        <div class="set-row"><span>Version</span><span class="mono-val">v7.1.0</span></div>
+        <div class="set-row"><span>Runtime</span><span>Tauri v2 • Rust + React 19</span></div>
+      `;
+					}
+				}
+
+				// Draggable Settings Window
+				let setDrag = null;
+				document.getElementById("set-titlebar").addEventListener("mousedown", (e) => {
+					const r = settingsWin.getBoundingClientRect();
+					setDrag = { ox: e.clientX - r.left, oy: e.clientY - r.top };
+				});
+				window.addEventListener("mousemove", (e) => {
+					if (!setDrag) return;
+					settingsWin.style.transform = "none";
+					settingsWin.style.left = e.clientX - setDrag.ox + "px";
+					settingsWin.style.top = e.clientY - setDrag.oy + "px";
+				});
+				window.addEventListener("mouseup", () => {
+					setDrag = null;
+				});
+
+				// ==================== OCR SNIPPING OVERLAY ====================
+				let ocrStart = null;
+				function startOcr() {
+					ocrOverlay.classList.add("active");
+					ocrRect.style.display = "none";
+				}
+				function stopOcr() {
+					ocrOverlay.classList.remove("active");
+					ocrRect.style.display = "none";
+					ocrStart = null;
+				}
+				document.getElementById("ocr-cancel").onclick = (e) => {
+					e.stopPropagation();
+					stopOcr();
+				};
+				ocrOverlay.addEventListener("mousedown", (e) => {
+					if (e.target.closest(".ocr-toolbar")) return;
+					ocrStart = { x: e.clientX, y: e.clientY };
+					ocrRect.style.display = "block";
+					ocrRect.style.left = e.clientX + "px";
+					ocrRect.style.top = e.clientY + "px";
+					ocrRect.style.width = "0px";
+					ocrRect.style.height = "0px";
+				});
+				ocrOverlay.addEventListener("mousemove", (e) => {
+					if (!ocrStart) return;
+					const x = Math.min(ocrStart.x, e.clientX);
+					const y = Math.min(ocrStart.y, e.clientY);
+					const w = Math.abs(e.clientX - ocrStart.x);
+					const h = Math.abs(e.clientY - ocrStart.y);
+					ocrRect.style.left = x + "px";
+					ocrRect.style.top = y + "px";
+					ocrRect.style.width = w + "px";
+					ocrRect.style.height = h + "px";
+				});
+				ocrOverlay.addEventListener("mouseup", (e) => {
+					if (!ocrStart) return;
+					const x = Math.min(ocrStart.x, e.clientX);
+					const y = Math.min(ocrStart.y, e.clientY);
+					const w = Math.abs(e.clientX - ocrStart.x);
+					const h = Math.abs(e.clientY - ocrStart.y);
+					stopOcr();
+					if (w > 24 && h > 24) spawnPinnedCard(x, y);
+				});
+
+				function spawnPinnedCard(x, y) {
+					const card = document.createElement("div");
+					card.className = "pinned-card";
+					card.style.left = Math.min(window.innerWidth - 300, Math.max(20, x)) + "px";
+					card.style.top = Math.min(window.innerHeight - 160, Math.max(56, y)) + "px";
+					card.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,0.1);cursor:move;">
+        <span style="font-size:11px;font-weight:700;color:#38bdf8;">Pinned OCR Snippet</span>
+        <button class="icon-btn" style="width:20px;height:20px;font-size:10px;">✕</button>
+      </div>
+      <div style="padding:12px;font-size:11px;line-height:1.5;opacity:0.86;">
+        Teks hasil OCR tersimpan di clipboard & di-pin di layar desktop.
+      </div>
+    `;
+					card.querySelector("button").onclick = () => card.remove();
+					document.body.appendChild(card);
+				}
+
+				// ==================== ACADEMIC OMNIBAR ====================
+				function openOmni() {
+					omniModal.classList.add("open");
+					document.getElementById("omni-input").focus();
+				}
+				document.getElementById("omni-close").onclick = () => omniModal.classList.remove("open");
+				document.getElementById("omni-input").addEventListener("input", (e) => {
+					const v = e.target.value.trim();
+					const out = document.getElementById("omni-result");
+					if (!v) {
+						out.textContent = "= Siap menghitung...";
+						return;
+					}
+					try {
+						if (/^0x[0-9a-f]+$/i.test(v)) {
+							const n = parseInt(v, 16);
+							out.textContent = `DEC: ${n}  |  BIN: ${n.toString(2)}`;
+						} else if (/^[0-9+\-*/().\s]+$/.test(v)) {
+							const res = Function(`"use strict"; return (${v})`)();
+							out.textContent = `= ${res}`;
+						} else {
+							out.textContent = `Query: "${v}"`;
+						}
+					} catch {
+						out.textContent = "...";
+					}
+				});
+
+				// ==================== PRAYER MODAL & SHORTCUTS ====================
+				document.getElementById("prayer-modal-close").onclick = () =>
+					prayerModal.classList.remove("open");
+				document.getElementById("prayer-modal-dismiss").onclick = () =>
+					prayerModal.classList.remove("open");
+
+				window.addEventListener("keydown", (e) => {
+					if (e.key === "Escape") {
+						stopOcr();
+						omniModal.classList.remove("open");
+						prayerModal.classList.remove("open");
+						startMenu.classList.remove("open");
+						if (state.notchOpen) closeNotch();
+					}
+					if ((e.ctrlKey || e.altKey) && e.code === "Space") {
+						e.preventDefault();
+						omniModal.classList.toggle("open");
+						if (omniModal.classList.contains("open")) document.getElementById("omni-input").focus();
+					}
+				});
+			})();
+		</script>
+	</body>
+</html>

@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>YUKI — Stitch Design System & Interactive Workspace Hub</title>
+		<style>
+			/* ==========================================================================
+       YUKI UNIFIED NAVIGATION HUB & DESIGN GALLERY
+       ========================================================================== */
+			:root {
+				--bg-base: #06080d;
+				--bg-card: rgba(13, 19, 33, 0.82);
+				--border-color: rgba(0, 229, 255, 0.22);
+				--cyber-cyan: #00e5ff;
+				--cyber-blue: #3b82f6;
+				--cyber-purple: #8b5cf6;
+				--cyber-pink: #ec4899;
+				--cyber-green: #10b981;
+				--text-main: #f8fafc;
+				--text-muted: rgba(226, 232, 240, 0.65);
+				--font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+				--font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+			}
+
+			* {
+				box-sizing: border-box;
+				margin: 0;
+				padding: 0;
+			}
+
+			body {
+				font-family: var(--font-stack);
+				color: var(--text-main);
+				background: var(--bg-base) radial-gradient(circle at 50% 0%, #0d1527 0%, #04060a 80%);
+				min-height: 100vh;
+				padding: 36px 24px 60px;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				-webkit-font-smoothing: antialiased;
+				overflow-x: hidden;
+			}
+
+			/* Ambient Circuit Grid */
+			.bg-grid {
+				position: fixed;
+				inset: 0;
+				background-size: 36px 36px;
+				background-image:
+					linear-gradient(to right, rgba(0, 229, 255, 0.025) 1px, transparent 1px),
+					linear-gradient(to bottom, rgba(0, 229, 255, 0.025) 1px, transparent 1px);
+				pointer-events: none;
+				z-index: 0;
+			}
+
+			.hub-container {
+				width: 100%;
+				max-width: 1080px;
+				z-index: 10;
+				display: flex;
+				flex-direction: column;
+				gap: 32px;
+			}
+
+			/* Hero Header */
+			.hero-section {
+				text-align: center;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 12px;
+			}
+
+			.brand-pill {
+				display: inline-flex;
+				align-items: center;
+				gap: 8px;
+				background: rgba(0, 229, 255, 0.12);
+				border: 1px solid var(--border-color);
+				border-radius: 20px;
+				padding: 4px 14px;
+				font-size: 11.5px;
+				font-weight: 700;
+				color: var(--cyber-cyan);
+				letter-spacing: 0.8px;
+				box-shadow: 0 0 16px rgba(0, 229, 255, 0.15);
+			}
+
+			.hero-title {
+				font-size: 32px;
+				font-weight: 800;
+				letter-spacing: -0.5px;
+				background: linear-gradient(135deg, #ffffff 40%, var(--cyber-cyan) 100%);
+				-webkit-background-clip: text;
+				-webkit-text-fill-color: transparent;
+			}
+
+			.hero-desc {
+				font-size: 14px;
+				color: var(--text-muted);
+				max-width: 680px;
+				line-height: 1.5;
+			}
+
+			/* Launch Cards Grid */
+			.cards-grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+				gap: 20px;
+			}
+
+			.launch-card {
+				background: var(--bg-card);
+				border: 1px solid var(--border-color);
+				border-radius: 18px;
+				padding: 22px;
+				display: flex;
+				flex-direction: column;
+				justify-content: space-between;
+				gap: 16px;
+				backdrop-filter: blur(20px);
+				box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+				transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+				text-decoration: none;
+				color: inherit;
+				position: relative;
+				overflow: hidden;
+			}
+
+			.launch-card:hover {
+				transform: translateY(-4px);
+				border-color: var(--cyber-cyan);
+				box-shadow: 0 18px 48px rgba(0, 229, 255, 0.2);
+			}
+
+			.launch-card::before {
+				content: "";
+				position: absolute;
+				top: 0;
+				left: 0;
+				right: 0;
+				height: 2px;
+				background: linear-gradient(90deg, transparent, var(--cyber-cyan), transparent);
+				opacity: 0;
+				transition: opacity 0.2s;
+			}
+
+			.launch-card:hover::before {
+				opacity: 1;
+			}
+
+			.card-top {
+				display: flex;
+				justify-content: space-between;
+				align-items: flex-start;
+			}
+
+			.card-icon {
+				font-size: 26px;
+				width: 48px;
+				height: 48px;
+				border-radius: 12px;
+				background: rgba(255, 255, 255, 0.05);
+				border: 1px solid rgba(255, 255, 255, 0.1);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+
+			.status-badge {
+				font-size: 10px;
+				font-weight: 700;
+				padding: 3px 8px;
+				border-radius: 8px;
+				background: rgba(16, 185, 129, 0.15);
+				color: var(--cyber-green);
+				border: 1px solid rgba(16, 185, 129, 0.3);
+				letter-spacing: 0.5px;
+			}
+
+			.card-title {
+				font-size: 16px;
+				font-weight: 700;
+				margin-bottom: 6px;
+				color: #fff;
+			}
+
+			.card-summary {
+				font-size: 12px;
+				color: var(--text-muted);
+				line-height: 1.45;
+			}
+
+			.card-footer {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				font-size: 11px;
+				font-weight: 600;
+				color: var(--cyber-cyan);
+				border-top: 1px solid rgba(255, 255, 255, 0.08);
+				padding-top: 12px;
+			}
+
+			/* Comparison Section */
+			.comparison-section {
+				background: var(--bg-card);
+				border: 1px solid var(--border-color);
+				border-radius: 20px;
+				padding: 26px;
+				display: flex;
+				flex-direction: column;
+				gap: 18px;
+				backdrop-filter: blur(20px);
+				box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+			}
+
+			.comparison-header {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+			}
+
+			.section-title {
+				font-size: 18px;
+				font-weight: 700;
+				display: flex;
+				align-items: center;
+				gap: 8px;
+			}
+
+			.comparison-table-wrapper {
+				overflow-x: auto;
+			}
+
+			.comparison-table {
+				width: 100%;
+				border-collapse: collapse;
+				font-size: 12px;
+				text-align: left;
+			}
+
+			.comparison-table th {
+				background: rgba(255, 255, 255, 0.04);
+				color: var(--text-muted);
+				font-weight: 600;
+				padding: 10px 14px;
+				border-bottom: 1px solid var(--border-color);
+				text-transform: uppercase;
+				letter-spacing: 0.5px;
+				font-size: 10.5px;
+			}
+
+			.comparison-table td {
+				padding: 12px 14px;
+				border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+				line-height: 1.4;
+				vertical-align: middle;
+			}
+
+			.comparison-table tr:hover td {
+				background: rgba(0, 229, 255, 0.03);
+			}
+
+			.tag-current {
+				display: inline-block;
+				background: rgba(255, 255, 255, 0.08);
+				color: rgba(255, 255, 255, 0.8);
+				padding: 2px 6px;
+				border-radius: 4px;
+				font-size: 10.5px;
+				font-weight: 600;
+			}
+
+			.tag-enhanced {
+				display: inline-block;
+				background: rgba(0, 229, 255, 0.15);
+				color: var(--cyber-cyan);
+				padding: 2px 6px;
+				border-radius: 4px;
+				font-size: 10.5px;
+				font-weight: 700;
+				border: 1px solid rgba(0, 229, 255, 0.3);
+			}
+
+			/* Key Metrics Banner */
+			.metrics-banner {
+				display: grid;
+				grid-template-columns: repeat(4, 1fr);
+				gap: 16px;
+			}
+
+			.stat-card {
+				background: rgba(13, 19, 33, 0.6);
+				border: 1px solid rgba(255, 255, 255, 0.1);
+				border-radius: 14px;
+				padding: 14px;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				text-align: center;
+				gap: 4px;
+			}
+
+			.stat-value {
+				font-family: var(--font-mono);
+				font-size: 20px;
+				font-weight: 800;
+				color: var(--cyber-cyan);
+			}
+
+			.stat-label {
+				font-size: 10.5px;
+				color: var(--text-muted);
+				text-transform: uppercase;
+				letter-spacing: 0.5px;
+			}
+
+			/* Footer */
+			.hub-footer {
+				text-align: center;
+				font-size: 11.5px;
+				color: var(--text-muted);
+				border-top: 1px solid rgba(255, 255, 255, 0.08);
+				padding-top: 24px;
+				margin-top: 10px;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="bg-grid"></div>
+
+		<div class="hub-container">
+			<!-- Hero Header -->
+			<header class="hero-section">
+				<div class="brand-pill">
+					<span>⚡</span> YUKI STITCH DESIGN SYSTEM &amp; WORKSPACE BACKUP
+				</div>
+				<h1 class="hero-title">YUKI Desktop Shell &amp; Student Workflow Suite</h1>
+				<p class="hero-desc">
+					Complete interactive design specifications and self-contained workspace backup mockups for
+					YUKI Windows 11 desktop shell, tailored specifically for college student academic
+					workflows and 8-state living mascot eye animations.
+				</p>
+			</header>
+
+			<!-- Key Metrics Banner -->
+			<div class="metrics-banner">
+				<div class="stat-card">
+					<span class="stat-value">17</span>
+					<span class="stat-label">Stitch Screens Defined</span>
+				</div>
+				<div class="stat-card">
+					<span class="stat-value">3-Tier</span>
+					<span class="stat-label">Progressive Disclosure</span>
+				</div>
+				<div class="stat-card">
+					<span class="stat-value">8 States</span>
+					<span class="stat-label">Parametric SVG Mascot</span>
+				</div>
+				<div class="stat-card">
+					<span class="stat-value">0.0%</span>
+					<span class="stat-label">Idle CPU Overhead</span>
+				</div>
+			</div>
+
+			<!-- Interactive Screen Launch Cards Grid -->
+			<section class="cards-grid">
+				<!-- Card 1: Current YUKI UI Replica -->
+				<a href="01_current_yuki_ui.html" class="launch-card">
+					<div>
+						<div class="card-top">
+							<div class="card-icon">🖥️</div>
+							<span class="status-badge">100% REPLICA</span>
+						</div>
+						<div style="margin-top: 14px">
+							<h2 class="card-title">01. Current YUKI UI Architecture</h2>
+							<p class="card-summary">
+								Exact capture of the 4 desktop shell windows: Top Notch with 9 selectable panels,
+								Bottom Dock with live running dots, Left Volume HUD, Right Brightness HUD, 6-tab
+								Settings window, and theme engine.
+							</p>
+						</div>
+					</div>
+					<div class="card-footer">
+						<span>Launch Screen Replica →</span>
+						<span>01_current_yuki_ui.html</span>
+					</div>
+				</a>
+
+				<!-- Card 2: Student Workflow Enhancements -->
+				<a href="02_student_workflow_enhancements.html" class="launch-card">
+					<div>
+						<div class="card-top">
+							<div class="card-icon">🎓</div>
+							<span class="status-badge">STUDENT SUITE</span>
+						</div>
+						<div style="margin-top: 14px">
+							<h2 class="card-title">02. Student Workflow Enhancements</h2>
+							<p class="card-summary">
+								3-tier progressive disclosure: Compact Pill with deadline countdown ("STQA: 2h
+								15m"), Quick Document Converter, LMS Compressor (&lt;5MB limit), Deep Work Pomodoro
+								with lo-fi beats, and Citation Formatter.
+							</p>
+						</div>
+					</div>
+					<div class="card-footer">
+						<span>Launch Student Suite →</span>
+						<span>02_student_workflow_enhancements.html</span>
+					</div>
+				</a>
+
+				<!-- Card 3: Interactive Mascot Eye Companion -->
+				<a href="03_mascot_eye_idle_companion.html" class="launch-card">
+					<div>
+						<div class="card-top">
+							<div class="card-icon">👁️</div>
+							<span class="status-badge">ZERO-COST GPU</span>
+						</div>
+						<div style="margin-top: 14px">
+							<h2 class="card-title">03. Mascot Eye Idle Companion</h2>
+							<p class="card-summary">
+								Cyber-minimalist anime vector SVG companion with 8 playable states (Normal,
+								Saccades, Gaze Tracking, Drowsy, Deep Sleep, Happy Hop, Focus Mode, Thinking
+								Orbital) and live 0.0% CPU metrics.
+							</p>
+						</div>
+					</div>
+					<div class="card-footer">
+						<span>Launch Companion Lab →</span>
+						<span>03_mascot_eye_idle_companion.html</span>
+					</div>
+				</a>
+
+				<!-- Card 4: Formal Stitch Design Manifest -->
+				<a href="04_stitch_design_screens_manifest.md" class="launch-card">
+					<div>
+						<div class="card-top">
+							<div class="card-icon">📑</div>
+							<span class="status-badge">SPEC MANIFEST</span>
+						</div>
+						<div style="margin-top: 14px">
+							<h2 class="card-title">04. Stitch Project Screens Manifest</h2>
+							<p class="card-summary">
+								Formal design system documentation detailing 17 screen IDs, exact viewport
+								coordinates, responsive breakpoints, CSS design tokens, spring physics, and export
+								layer specifications.
+							</p>
+						</div>
+					</div>
+					<div class="card-footer">
+						<span>Read Design Manifest →</span>
+						<span>04_stitch_design_screens_manifest.md</span>
+					</div>
+				</a>
+
+				<!-- Card 5: Dedicated YUKI Dynamic Top Notch Interactive Screen -->
+				<a href="05_yuki_dynamic_notch_specific.html" class="launch-card">
+					<div>
+						<div class="card-top">
+							<div class="card-icon">🪟</div>
+							<span
+								class="status-badge"
+								style="
+									color: var(--cyber-cyan);
+									border-color: rgba(0, 229, 255, 0.4);
+									background: rgba(0, 229, 255, 0.12);
+								"
+								>STITCH SCREEN</span
+							>
+						</div>
+						<div style="margin-top: 14px">
+							<h2 class="card-title">05. YUKI Living Dynamic Top Notch</h2>
+							<p class="card-summary">
+								Dedicated high-fidelity screen generated directly into Google Stitch: Physical
+								top-bezel flush (y=0) with twin concave edge flare ears, live switcher for all 4
+								primary operational states, and telemetry breakdown deck.
+							</p>
+						</div>
+					</div>
+					<div class="card-footer">
+						<span>Launch Notch Suite →</span>
+						<span>05_yuki_dynamic_notch_specific.html</span>
+					</div>
+				</a>
+			</section>
+
+			<!-- Side-by-Side Visual Comparison Matrix -->
+			<section class="comparison-section">
+				<div class="comparison-header">
+					<h2 class="section-title">
+						<span>⚖️</span> Architecture &amp; Feature Comparison Matrix
+					</h2>
+					<span style="font-size: 11px; color: var(--text-muted)"
+						>Current Codebase vs Enhanced Student UI</span
+					>
+				</div>
+
+				<div class="comparison-table-wrapper">
+					<table class="comparison-table">
+						<thead>
+							<tr>
+								<th>Functional Domain</th>
+								<th>Current YUKI UI (Baseline)</th>
+								<th>Enhanced Student UI (Survey 2)</th>
+								<th>Academic Value &amp; Impact</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><b>Top Screen Notch</b></td>
+								<td>
+									<span class="tag-current">2-Tier</span> Collapsed 140x36px or fixed expanded modes
+								</td>
+								<td>
+									<span class="tag-enhanced">3-Tier</span> Compact Pill → Dynamic Drawer →
+									Side-Sheet Modal
+								</td>
+								<td>Zero clutter during lectures; deep batch controls on demand</td>
+							</tr>
+							<tr>
+								<td><b>Resting Mascot Eyes</b></td>
+								<td>
+									<span class="tag-current">Static 2-Dot</span> CSS blink loop every 4.2s, no pupil
+									movement
+								</td>
+								<td>
+									<span class="tag-enhanced">8-State SVG</span> Dual-layer iris, gaze tracking,
+									sleep curves, hops
+								</td>
+								<td>Engaging cyber anime familiar with 0.0% idle CPU overhead</td>
+							</tr>
+							<tr>
+								<td><b>Document Tools</b></td>
+								<td>
+									<span class="tag-current">Basic Drop</span> Single file conversion card without
+									preset targets
+								</td>
+								<td>
+									<span class="tag-enhanced">LMS Optimizer</span> &lt;5MB/&lt;10MB upload limits,
+									page splitter, Word/PDF
+								</td>
+								<td>Eliminates portal upload rejections on Moodle, Canvas, Classroom</td>
+							</tr>
+							<tr>
+								<td><b>Deep Study HUD</b></td>
+								<td>
+									<span class="tag-current">Silent Timer</span> Digital countdown without ambient
+									audio
+								</td>
+								<td>
+									<span class="tag-enhanced">Pomodoro + Lo-Fi</span> Synthetic Web Audio focus beats
+									+ DND sync
+								</td>
+								<td>Distraction-free deep work blocks for thesis and problem sets</td>
+							</tr>
+							<tr>
+								<td><b>Academic Notes</b></td>
+								<td><span class="tag-current">Todo Only</span> Simple 3-row checklist</td>
+								<td>
+									<span class="tag-enhanced">Monospace Scratchpad</span> Persistent localStorage +
+									Markdown copy
+								</td>
+								<td>Instant buffer for equations, Zoom links, and terminal code</td>
+							</tr>
+							<tr>
+								<td><b>Citations</b></td>
+								<td><span class="tag-current">None</span></td>
+								<td>
+									<span class="tag-enhanced">Citation Formatter</span> Instant APA 7th, IEEE,
+									Harvard, BibTeX
+								</td>
+								<td>Saves 15-20 min formatting bibliographies for coursework papers</td>
+							</tr>
+							<tr>
+								<td><b>Bottom Dock Synergy</b></td>
+								<td><span class="tag-current">Static Pill</span> 36px icons with running dots</td>
+								<td>
+									<span class="tag-enhanced">Study Glow + Stash</span> Active study glow bar &amp;
+									shelf sync count
+								</td>
+								<td>Visually connects bottom desktop workspace with top notch HUD</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</section>
+
+			<!-- Footer -->
+			<footer class="hub-footer">
+				<div>YUKI Living Dynamic Island &amp; Desktop Shell · Engineering Specification v2.0.0</div>
+				<div style="margin-top: 4px; color: rgba(255, 255, 255, 0.4)">
+					Architected by Alexandria Pratama · Built for Windows 11 Tauri v2 Environment
+				</div>
+			</footer>
+		</div>
+	</body>
+</html>

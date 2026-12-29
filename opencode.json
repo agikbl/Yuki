@@ -1,0 +1,21 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "figcraft": {
+        "type": "local",
+        "protocol": "legacy",
+        "command": [
+          "D:\\Figcraft\\FigCraft\\figcraft-cli.exe",
+          "mcp",
+          "--when-closed",
+          "error",
+          "--automation-read-root",
+          "D:\\Figcraft",
+          "--automation-write-root",
+          "C:\\Users\\Agiksopan\\Documents\\ArtCraft\\Agents\\FigCraft"
+        ]
+      }
+    }
+  }
+}

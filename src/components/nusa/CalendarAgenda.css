@@ -1,0 +1,238 @@
+/**
+ * CalendarAgenda Dedicated Stylesheet
+ * Supports dual-section view: "Tugas & Deadline" (Academic) + "To-Do Harian" (Daily)
+ */
+
+.agenda-view {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	box-sizing: border-box;
+	gap: 6px;
+}
+
+/* Past badge color */
+.agenda-badge.past {
+	background: rgba(148, 163, 184, 0.2);
+	color: #94a3b8;
+}
+
+/* Unified Scrollable Container */
+.agenda-scroll-container {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	overflow-x: hidden;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding-right: 2px;
+}
+
+.agenda-scroll-container::-webkit-scrollbar {
+	width: 3px;
+}
+
+.agenda-scroll-container::-webkit-scrollbar-thumb {
+	background: rgba(255, 255, 255, 0.15);
+	border-radius: 3px;
+}
+
+/* Prayer Times Section in Agenda */
+.prayer-agenda-section {
+	padding-bottom: 4px;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.agenda-prayer-grid {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 4px;
+}
+
+.agenda-prayer-chip {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 4px 2px;
+	background: rgba(255, 255, 255, 0.04);
+	border: 1px solid rgba(255, 255, 255, 0.06);
+	border-radius: 6px;
+	font-size: 9px;
+	line-height: 1.2;
+}
+
+.agenda-prayer-chip.is-next {
+	background: rgba(245, 158, 11, 0.16);
+	border-color: rgba(245, 158, 11, 0.45);
+	box-shadow: 0 0 8px rgba(245, 158, 11, 0.2);
+}
+
+.agenda-prayer-name {
+	font-weight: 600;
+	color: var(--yuki-notch-text-color, #fff);
+	opacity: 0.8;
+}
+
+.agenda-prayer-chip.is-next .agenda-prayer-name {
+	color: #fbbf24;
+	opacity: 1;
+}
+
+.agenda-prayer-time {
+	font-size: 8.5px;
+	font-weight: 700;
+	font-family: monospace;
+	color: var(--yuki-notch-text-color, #fff);
+	opacity: 0.95;
+}
+
+/* Section Header */
+.agenda-section {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.agenda-section-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 2px 0 3px 0;
+}
+
+.agenda-section-title {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	font-size: 10px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--yuki-notch-text-color, var(--yuki-text, currentColor));
+	opacity: 0.85;
+}
+
+.agenda-section-count {
+	font-size: 9px;
+	font-weight: 600;
+	padding: 1px 5px;
+	border-radius: 6px;
+	background: rgba(255, 255, 255, 0.08);
+	color: var(--yuki-notch-text-color, var(--yuki-text-muted, currentColor));
+}
+
+/* Academic Tasks List */
+.agenda-academic-list {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.agenda-academic-item {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+	padding: 5px 6px;
+	background: rgba(255, 255, 255, 0.04);
+	border: 1px solid rgba(255, 255, 255, 0.06);
+	border-radius: 6px;
+	cursor: pointer;
+	transition: all 0.15s ease;
+	user-select: none;
+}
+
+.agenda-academic-item:hover {
+	background: rgba(255, 255, 255, 0.08);
+	border-color: rgba(255, 255, 255, 0.12);
+}
+
+.agenda-academic-item.completed {
+	opacity: 0.5;
+}
+
+.agenda-academic-item.completed .agenda-academic-title {
+	text-decoration: line-through;
+	color: var(--yuki-notch-text-color, var(--yuki-text-muted, currentColor));
+	opacity: 0.5;
+}
+
+.agenda-academic-info {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.agenda-academic-top {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	flex-wrap: wrap;
+}
+
+.agenda-urgency-dot {
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	flex-shrink: 0;
+}
+
+.agenda-urgency-dot.dot-urgent {
+	background: #ef4444;
+	box-shadow: 0 0 5px rgba(239, 68, 68, 0.8);
+}
+
+.agenda-urgency-dot.dot-soon {
+	background: #f59e0b;
+	box-shadow: 0 0 5px rgba(245, 158, 11, 0.8);
+}
+
+.agenda-urgency-dot.dot-relaxed {
+	background: #10b981;
+	box-shadow: 0 0 5px rgba(16, 185, 129, 0.8);
+}
+
+.agenda-course-tag {
+	font-size: 9px;
+	font-weight: 700;
+	padding: 1px 4px;
+	border-radius: 4px;
+	background: rgba(0, 229, 255, 0.12);
+	color: #00e5ff;
+	border: 1px solid rgba(0, 229, 255, 0.25);
+	letter-spacing: 0.02em;
+	white-space: nowrap;
+}
+
+.agenda-time-tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	font-size: 9px;
+	color: var(--yuki-notch-text-color, var(--yuki-text-muted, currentColor));
+	font-weight: 500;
+}
+
+.agenda-academic-title {
+	font-size: 10.5px;
+	font-weight: 500;
+	color: var(--yuki-notch-text-color, var(--yuki-text, currentColor));
+	line-height: 1.25;
+	word-break: break-word;
+}
+
+.agenda-academic-empty {
+	font-size: 10px;
+	color: var(--yuki-notch-text-color, var(--yuki-text-muted, currentColor));
+	opacity: 0.5;
+	text-align: center;
+	padding: 6px;
+	background: rgba(255, 255, 255, 0.02);
+	border-radius: 5px;
+	border: 1px dashed rgba(255, 255, 255, 0.08);
+}
